@@ -98,7 +98,7 @@ voice / photo / PDF / text ──► POST /api/bridge (same-origin, rate-limited
 
 | Service                          | Use                                                                                                                                                                             |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gemini API** (`@google/genai`) | Multimodal intake with structured JSON output; guarded rewording. Model chain `gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-2.5-flash`, cached by content fingerprint |
+| **Gemini API** (`@google/genai`) | Multimodal intake with structured JSON output; guarded rewording. Model chain `gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-3.5-flash`, cached by content fingerprint |
 | **Google Fact Check Tools API**  | Verdicts on forwarded health claims                                                                                                                                             |
 | **Cloud Run**                    | The single container (min 0 instances)                                                                                                                                          |
 | **Firestore**                    | Anonymous daily counts (repository pattern, memory fallback)                                                                                                                    |

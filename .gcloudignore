@@ -1,0 +1,10 @@
+# Uploaded by `gcloud run deploy --source`; secrets and local output never leave the machine.
+.git
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/

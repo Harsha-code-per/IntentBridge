@@ -17,5 +17,10 @@ describe('response schema', () => {
     expect(json.$schema).toBeUndefined();
     expect(json.type).toBe('object');
     expect(Object.keys(json.properties as object)).toContain('observations');
+    const text = JSON.stringify(json);
+    expect(text).toContain('"enum"');
+    for (const limit of ['maxLength', 'maxItems', 'minimum', 'additionalProperties']) {
+      expect(text).not.toContain(limit);
+    }
   });
 });
