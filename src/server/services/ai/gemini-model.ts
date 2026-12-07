@@ -4,7 +4,7 @@
  * Timeout is AI_LIMITS.timeoutMs, never below the SDK's 10 s minimum (a lower value fails every
  * call). Pattern: Adapter + Chain of Responsibility over models.
  */
-import type { GoogleGenAI } from '@google/genai';
+import { ThinkingLevel, type GoogleGenAI } from '@google/genai';
 import type { z } from 'zod';
 import { AI_LIMITS } from '../../config/limits';
 import { describeError, fail } from '../../lib/errors';
@@ -34,6 +34,8 @@ function requestFor(model: string, task: JsonTask<z.ZodType>): Parameters<Genera
       responseJsonSchema: toResponseSchema(task.schema),
       temperature: AI_LIMITS.temperature,
       maxOutputTokens: AI_LIMITS.maxOutputTokens,
+      // Reading and rewording need no reasoning chain; thinking only adds seconds.
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
       httpOptions: { timeout: Math.max(AI_LIMITS.timeoutMs, AI_LIMITS.minSdkTimeoutMs) },
     },
   };

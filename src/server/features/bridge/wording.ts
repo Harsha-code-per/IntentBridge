@@ -38,6 +38,7 @@ const SYSTEM = [
   'Never change or add numbers: doses, phone numbers, minutes and counts must stay exactly as given.',
   'severity: copy the given severity, or raise it only if the situation clearly shows more danger. Never lower it.',
   'headline: one line naming the single most important action now.',
+  'Write the headline and every text and why in the language named in the brief, in its own script.',
   UNTRUSTED_NOTICE,
 ].join('\n');
 
