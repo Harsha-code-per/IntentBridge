@@ -12,7 +12,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/server/main.ts', 'src/client/main.tsx', 'src/**/*.d.ts'],
+      // Entry points, and the WebGL scene (jsdom has no WebGL): the e2e suite runs that one in
+      // Chromium and checks the scene goes live; its shape maths is unit-tested in lifeline-path.
+      exclude: [
+        'src/server/main.ts',
+        'src/client/main.tsx',
+        'src/client/lib/lifeline-scene.ts',
+        'src/**/*.d.ts',
+      ],
       thresholds: { lines: 95, functions: 95, statements: 95, branches: 90 },
     },
   },

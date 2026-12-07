@@ -4,14 +4,20 @@ export const en = {
   skip: 'Skip to content',
   navOpen: 'Open the bridge',
   navHome: 'IntentBridge home',
-  heroTitle: 'Say what’s happening.',
-  heroTitleTwo: 'Get the next safe step.',
+  heroTitle: 'Untangle the worst minute',
+  heroTitleTwo: 'of someone’s day.',
   heroLead:
     'Speak, snap a photo or paste a messy note in English, हिन्दी or বাংলা. IntentBridge turns it into a checked plan, the right numbers to call, and a card for the doctor.',
   heroCta: 'Open the bridge',
   heroCall: 'Call 112 now',
   heroArt:
-    'Fragments of a messy emergency float in space: a voice note, a forwarded rumour, a prescription, a heat alert, a crash alert, a photo, notes in Hindi and Bengali. They are pulled into a triage tag that lists checked steps, then turns over to show a handoff for the doctor.',
+    'A tangled lifeline, caught up with a voice note, a forwarded rumour and notes in Hindi and Bengali, pulls straight into a steady heartbeat that leads to a checked first-aid plan.',
+  previewLabel: 'Example plan for a stroke',
+  previewHeadline: 'Call 108 and say “stroke”.',
+  previewStepOne: 'Note the time it started. The 4.5 hour window decides the treatment.',
+  previewStepTwo: 'Nothing by mouth, not even aspirin.',
+  previewStepThree: 'Go to a hospital with a CT scan.',
+  previewWindow: 'left of the 4.5 h window',
   howTitle: 'How it decides',
   howListenTitle: 'It listens',
   howListen:

@@ -1,20 +1,24 @@
 /*
- * The bridge: intake form and the result rendered as a triage tag. The strip colour carries the
- * severity, always next to the severity in words. The tag drops in through a View Transition.
+ * The bridge: the intake form on a white card, the plan beside it (stacked on phones). The page
+ * sits on paper so the two white cards read as the question and the answer.
  */
+body[data-route='bridge'] {
+  background: var(--paper);
+}
+
 .bridge {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: start;
-  gap: var(--space-5);
-  padding: var(--space-5) clamp(var(--space-3), 4vw, var(--space-5)) var(--space-6);
-  max-width: 88rem;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--gutter) var(--space-6);
+  max-width: 90rem;
   margin: 0 auto;
 }
 
 .bridge-intake {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .bridge-result {
@@ -26,12 +30,15 @@
 .intake {
   display: grid;
   gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--white);
 }
 
 .intake h1 {
   font-size: var(--step-4);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
+  font-weight: 900;
+  letter-spacing: -0.03em;
 }
 
 .field {
@@ -47,13 +54,24 @@
 textarea,
 input:not([type='radio'], [type='checkbox'], [type='file']) {
   width: 100%;
-  min-height: var(--target);
-  padding: var(--space-2);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-control);
-  background: #fff;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--white);
   color: var(--ink);
   font: inherit;
+  transition: border-color 0.2s;
+}
+
+textarea:hover,
+input:not([type='radio'], [type='checkbox'], [type='file']):hover {
+  border-color: var(--ink-muted);
+}
+
+textarea:focus,
+input:not([type='radio'], [type='checkbox'], [type='file']):focus {
+  border-color: var(--ink);
 }
 
 textarea {
@@ -61,12 +79,12 @@ textarea {
 }
 
 [aria-invalid='true'] {
-  border-color: var(--triage-red);
-  border-width: 3px;
+  border-color: var(--signal-deep);
+  background: var(--signal-tint);
 }
 
 .field-error {
-  color: var(--triage-red);
+  color: var(--signal-ink);
   font-weight: 700;
 }
 
@@ -75,13 +93,16 @@ textarea {
 }
 
 .field-onset input {
-  max-width: 9rem;
+  max-width: 10rem;
 }
 
 .error-summary {
-  padding: var(--space-3);
-  border: 4px solid var(--triage-red);
-  background: #fff;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--signal-deep);
+  background: var(--signal-tint);
 }
 
 .error-summary h2 {
@@ -89,10 +110,11 @@ textarea {
 }
 
 .error-summary a {
-  color: var(--triage-red);
+  color: var(--signal-ink);
   font-weight: 700;
 }
 
+/* Choice chips: real radio buttons, drawn as pills. */
 .choices {
   display: flex;
   flex-wrap: wrap;
@@ -103,7 +125,7 @@ textarea {
 }
 
 .choices legend {
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
 .chip {
@@ -123,24 +145,33 @@ textarea {
   align-items: center;
   min-height: var(--target);
   padding: 0 var(--space-3);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  font-weight: 600;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.chip:hover span {
+  border-color: var(--ink);
 }
 
 .chip input:checked + span {
+  border-color: var(--ink);
   background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
+  color: var(--white);
 }
 
 .chip input:focus-visible + span {
-  outline: 3px solid var(--ballpoint);
+  outline: 3px solid var(--navy);
   outline-offset: 3px;
 }
 
 .context-fields {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .check {
@@ -157,6 +188,7 @@ textarea {
   accent-color: var(--ink);
 }
 
+/* Voice and photo */
 .attachments,
 .attachment-buttons {
   display: flex;
@@ -169,7 +201,7 @@ textarea {
 }
 
 .attachment-buttons label:focus-within {
-  outline: 3px solid var(--ballpoint);
+  outline: 3px solid var(--navy);
   outline-offset: 3px;
 }
 
@@ -177,7 +209,17 @@ textarea {
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 50%;
-  background: var(--triage-red);
+  background: var(--signal);
+}
+
+.rec-dot.rec-on {
+  animation: rec 1s ease-in-out infinite alternate;
+}
+
+@keyframes rec {
+  to {
+    opacity: 0.25;
+  }
 }
 
 .attachment-list {
@@ -193,29 +235,32 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding-left: var(--space-2);
-  background: var(--manila);
-  border-radius: var(--radius-control);
+  padding-left: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-size: var(--step--1);
+  font-weight: 600;
 }
 
 .remove {
   min-width: var(--target);
   min-height: var(--target);
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   font-size: var(--step-1);
   cursor: pointer;
 }
 
-/* Examples */
+/* Examples: one tap fills the form and runs it. */
 .examples h2 {
-  font-size: var(--step-1);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--step-2);
 }
 
 .examples ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -224,30 +269,36 @@ textarea {
 
 .example {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
   width: 100%;
   height: 100%;
-  padding: var(--space-3);
-  border: 2px solid var(--manila-edge);
-  border-radius: var(--radius-control);
-  background: var(--manila);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--white);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color 0.2s,
+    translate 0.2s var(--ease-out);
 }
 
 .example:hover {
   border-color: var(--ink);
+  translate: 0 -2px;
 }
 
 .example-label {
-  font-weight: 750;
-  font-stretch: var(--stretch-label);
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.01em;
 }
 
 .example-text {
-  color: var(--ink-soft);
+  color: var(--ink-muted);
   font-size: var(--step--1);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -258,5 +309,11 @@ textarea {
 @media (max-width: 60rem) {
   .bridge {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .intake {
+    padding: var(--space-4) var(--space-3);
   }
 }

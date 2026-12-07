@@ -1,4 +1,4 @@
-/* Reset, type, controls, focus, header and footer. Shared by both pages. */
+/* Reset, type, buttons, focus, header and footer. Shared by both pages. */
 *,
 *::before,
 *::after {
@@ -17,7 +17,7 @@ body {
   font-size: var(--step-0);
   line-height: 1.55;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--white);
   overflow-x: clip;
 }
 
@@ -25,9 +25,10 @@ h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.1;
-  font-weight: 750;
-  font-stretch: var(--stretch-label);
+  line-height: 1.05;
+  font-weight: 850;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -38,12 +39,12 @@ p {
 }
 
 a {
-  color: var(--ballpoint);
+  color: var(--navy);
   text-underline-offset: 0.2em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--ballpoint);
+  outline: 3px solid var(--navy);
   outline-offset: 3px;
 }
 
@@ -60,10 +61,11 @@ a {
   position: absolute;
   left: var(--space-2);
   top: -4rem;
-  z-index: 10;
+  z-index: 20;
   padding: var(--space-2) var(--space-3);
-  background: var(--manila);
-  color: var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
   font-weight: 700;
 }
 
@@ -71,41 +73,65 @@ a {
   top: var(--space-2);
 }
 
-/* Buttons: one shape, three jobs. Primary moves forward, call is the emergency, quiet is secondary. */
+/* Buttons: pills. Primary moves forward, call is the emergency, outline and quiet are secondary. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  min-height: var(--target);
-  padding: 0.55rem 1.15rem;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding: 0.75rem 1.6rem;
   border: 2px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   font: inherit;
   font-weight: 700;
-  font-stretch: var(--stretch-label);
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    translate 0.2s var(--ease-out);
+}
+
+.button:hover {
+  translate: 0 -2px;
 }
 
 .button-primary {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--white);
+}
+
+.button-primary:hover {
+  background: var(--signal-deep);
 }
 
 .button-call {
-  background: var(--triage-red);
-  color: #fff;
+  background: var(--signal);
+  color: var(--white);
 }
 
 .button-call:hover {
-  background: var(--triage-red-dark);
+  background: var(--signal-deep);
+}
+
+.button-outline {
+  border-color: var(--ink);
+  background: var(--white);
+  color: var(--ink);
 }
 
 .button-quiet {
-  background: transparent;
-  border-color: currentcolor;
+  min-height: var(--target);
+  padding: 0.5rem 1.1rem;
+  border-color: var(--line);
+  background: var(--white);
   color: var(--ink);
+  font-weight: 650;
+}
+
+.button-quiet:hover {
+  border-color: var(--ink);
 }
 
 .button-wide {
@@ -114,24 +140,23 @@ a {
 
 .button:disabled,
 .button.is-disabled {
-  opacity: 0.55;
+  opacity: 0.5;
+  translate: none;
   cursor: not-allowed;
 }
 
-/* Header */
+/* Header: a white bar on the bridge; floats over the hero's split on the landing page. */
 .site-header {
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) clamp(var(--space-3), 4vw, var(--space-5));
-  background: var(--asphalt);
-  color: var(--paper);
-}
-
-.site-header :focus-visible {
-  outline-color: var(--focus-on-dark);
+  padding: var(--space-3) var(--gutter);
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
 }
 
 .brand {
@@ -139,58 +164,62 @@ a {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--target);
-  color: inherit;
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
+  color: var(--ink);
   font-size: var(--step-1);
+  font-weight: 850;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
 .brand-mark {
-  width: 1.1rem;
-  height: 1.4rem;
-  background: linear-gradient(var(--manila) 72%, var(--triage-red) 72%);
-  clip-path: polygon(25% 0, 75% 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  width: 2.25rem;
+  height: 2.25rem;
+  background: url('/favicon.svg') center / contain no-repeat;
 }
 
 .language-switch {
   display: flex;
   gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-control);
-  background: var(--asphalt-raised);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
 }
 
 .language-switch button {
   min-height: var(--target);
   min-width: var(--target);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .language-switch button[aria-pressed='true'] {
-  background: var(--manila);
-  color: var(--ink);
-  font-weight: 700;
+  background: var(--ink);
+  color: var(--white);
 }
 
 /* Footer */
 .site-footer {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-5) clamp(var(--space-3), 4vw, var(--space-5));
-  background: var(--asphalt);
-  color: var(--paper);
+  padding: var(--space-6) var(--gutter);
+  background: var(--ink);
+  color: var(--white);
   font-size: var(--step--1);
 }
 
+.site-footer :focus-visible {
+  outline-color: var(--white);
+}
+
 .hint {
-  color: var(--ink-soft);
+  color: var(--ink-muted);
   font-size: var(--step--1);
 }
 

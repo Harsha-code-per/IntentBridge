@@ -1,539 +1,306 @@
 /*
- * Landing. The hero is a pinned 3D stage: fragments of a messy emergency float in perspective
- * around a triage tag. Scrolling through the stage pulls them into the tag, writes the steps,
- * turns the tag to its doctor side and tears the strip. Without scroll timelines, on small
- * screens, or with reduced motion, it is a still 3D composition with the tag's front showing.
+ * Landing: the "Lifeline" hero. A white column holds the promise; a red stage holds the lifeline
+ * (WebGL, or its static drawing) and the plan it leads to. With motion allowed on wide screens the
+ * hero pins while you scroll: tags let go (--loose), the line pulls straight, the plan writes
+ * itself (--write). Both variables default to the finished, still state.
  */
-.stage {
+.lifeline {
   position: relative;
-  background: radial-gradient(60rem 40rem at 72% 45%, #34404a 0%, transparent 70%), var(--asphalt);
-  color: var(--paper);
 }
 
-.stage :focus-visible {
-  outline-color: var(--focus-on-dark);
-}
-
-.stage-pin {
-  position: relative;
+.lifeline-pin {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: var(--space-4);
-  min-height: calc(100svh - 4rem);
-  padding: var(--space-5) clamp(var(--space-3), 4vw, var(--space-5));
-  overflow: clip;
-}
-
-/* Film grain over the whole stage: texture, not decoration on every card. */
-.stage-pin::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/grain.svg');
-  opacity: 0.09;
-  mix-blend-mode: overlay;
-  pointer-events: none;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  min-height: 100svh;
 }
 
 .hero-copy {
-  position: relative;
-  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: calc(var(--space-6) + 2rem) var(--gutter) var(--space-6);
 }
 
 .hero-copy h1 {
-  display: grid;
   font-size: var(--step-display);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-}
-
-.hero-copy h1 span + span {
-  color: var(--manila);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
 }
 
 .hero-lead {
-  margin-top: var(--space-4);
+  max-width: 34rem;
   font-size: var(--step-1);
-  line-height: 1.45;
-  max-width: 34ch;
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-4);
 }
 
-.stage .button-primary {
-  background: var(--manila);
-  color: var(--ink);
-}
-
-/* The 3D space */
-.scene {
-  --px: 0;
-  --py: 0;
-
+.hero-visual {
   position: relative;
-  height: min(44rem, 80svh);
-  margin: 0;
-  perspective: 1100px;
-  perspective-origin: 50% 40%;
+  min-height: 100svh;
+  background: var(--signal);
 }
 
-.scene-space {
+/* The stage: canvas and poster share one box, so the live scene lands exactly on the drawing. */
+.stage {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(var(--py) * -10deg)) rotateY(calc(var(--px) * 14deg));
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  overflow: hidden;
+  touch-action: pan-y;
 }
 
-.fragment {
+.stage-canvas,
+.stage-poster {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform-style: preserve-3d;
-  transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx, 0deg))
-    rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg));
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.fragment-body {
-  display: grid;
-  gap: 0.15rem;
-  translate: -50% -50%;
-  padding: 0.6rem 0.8rem;
-  border-radius: 10px;
-  background: var(--paper);
+.stage-canvas {
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.stage.is-live .stage-canvas {
+  opacity: 1;
+}
+
+.stage.is-live .stage-poster {
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.stage-poster path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.poster-shadow {
+  stroke: rgb(60 10 6 / 22%);
+  stroke-width: 24;
+  translate: 6px 12px;
+}
+
+.poster-line {
+  stroke: var(--white);
+  stroke-width: 20;
+}
+
+.poster-shine {
+  stroke: rgb(255 255 255 / 70%);
+  stroke-width: 5;
+  translate: -3px -4px;
+  filter: blur(0.5px);
+}
+
+.stage-tags {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.stage-tag {
+  position: absolute;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--white);
   color: var(--ink);
-  font-size: 0.95rem;
-  line-height: 1.25;
+  font-size: var(--step--1);
+  font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 30px 50px -30px rgb(0 0 0 / 70%);
+  box-shadow: 0 14px 30px -16px rgb(60 10 6 / 60%);
+  opacity: var(--loose, 1);
+  translate: 0 calc((1 - var(--loose, 1)) * 4rem);
+  rotate: var(--tilt);
 }
 
-.fragment-first {
+.tag-voice {
+  left: 12%;
+  top: 14%;
+  --tilt: -5deg;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.tag-hindi {
+  right: 10%;
+  top: 22%;
+  --tilt: 4deg;
+}
+
+.tag-bangla {
+  left: 6%;
+  top: 40%;
+  --tilt: -3deg;
+}
+
+.tag-forward {
+  right: 6%;
+  top: 46%;
+  --tilt: 3deg;
+}
+
+.tag-bp {
+  left: 30%;
+  top: 6%;
+  --tilt: 6deg;
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* The plan the line leads to. */
+.plan-preview {
+  position: absolute;
+  left: -3rem;
+  bottom: 6svh;
+  width: min(32rem, calc(100% - 2rem));
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  translate: 0 calc((1 - var(--write, 1)) * 2rem);
+}
+
+.preview-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.badge {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--step--1);
   font-weight: 700;
 }
 
-.kind-chat .fragment-body {
-  background: #d9f5c5;
-  border-radius: 12px 12px 12px 2px;
+.badge-critical {
+  background: var(--signal);
+  color: var(--white);
 }
 
-.kind-chat .fragment-first {
-  font-size: 0.75rem;
-  font-style: italic;
-  font-weight: 600;
+.badge-checked {
+  background: var(--navy-tint);
+  color: var(--navy);
 }
 
-.kind-slip .fragment-body {
-  background: #fff;
-  border-radius: 2px;
-  border-top: 6px solid var(--ballpoint);
+.preview-headline {
+  font-size: var(--step-3);
+  font-weight: 900;
+  font-stretch: var(--wide);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.preview-calls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.preview-call {
+  display: grid;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--ink);
+  color: var(--white);
+  font-size: var(--step--1);
+  line-height: 1.3;
+}
+
+.preview-call.call-108 {
+  background: var(--signal);
+}
+
+.preview-clock {
+  background: var(--navy);
+}
+
+.preview-number {
+  font-size: var(--step-2);
+  font-weight: 900;
+  font-stretch: var(--wide);
   font-variant-numeric: tabular-nums;
 }
 
-.kind-alert .fragment-body {
-  background: var(--triage-yellow);
-  border-radius: 4px;
+.preview-clock .preview-number {
+  font-stretch: var(--narrow);
 }
 
-.kind-note .fragment-body {
-  background: var(--manila);
-  border-radius: 2px;
-  color: var(--ballpoint);
-  font-size: 1.15rem;
-}
-
-.kind-pin .fragment-body {
-  background: var(--triage-green);
-  color: #fff;
-  border-radius: 999px;
-  grid-auto-flow: column;
-  gap: 0.5rem;
-}
-
-.fragment-wave {
-  width: 5rem;
-  height: 1.3rem;
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
-.fragment-photo {
-  width: 9rem;
-  height: 6rem;
-  border-radius: 4px;
-  background:
-    radial-gradient(0.5rem 0.35rem at 38% 62%, #ff4d3d, transparent),
-    radial-gradient(0.5rem 0.35rem at 52% 62%, #ff4d3d, transparent),
-    linear-gradient(160deg, transparent 55%, #4a4f55 55% 58%, transparent 58%),
-    linear-gradient(#11161b, #2a3038 60%, #3b4148);
-}
-
-/* Fragment positions in the space: x, y, depth and a little tumble. */
-.fragment-voice {
-  --x: -15rem;
-  --y: -13rem;
-  --z: 120px;
-  --ry: 18deg;
-  --rz: -6deg;
-}
-.fragment-forward {
-  --x: 9rem;
-  --y: -15rem;
-  --z: -160px;
-  --ry: -22deg;
-  --rz: 5deg;
-}
-.fragment-rx {
-  --x: -19rem;
-  --y: 1rem;
-  --z: -60px;
-  --ry: 30deg;
-  --rx: 8deg;
-}
-.fragment-heat {
-  --x: 16rem;
-  --y: -5rem;
-  --z: 60px;
-  --ry: -28deg;
-  --rz: 7deg;
-}
-.fragment-traffic {
-  --x: 14rem;
-  --y: 9rem;
-  --z: -240px;
-  --ry: -18deg;
-  --rz: -4deg;
-}
-.fragment-photo {
-  --x: -14rem;
-  --y: 13rem;
-  --z: -180px;
-  --ry: 24deg;
-  --rz: 8deg;
-}
-.fragment-hindi {
-  --x: -4rem;
-  --y: -19rem;
-  --z: -320px;
-  --rz: -9deg;
-}
-.fragment-bangla {
-  --x: 5rem;
-  --y: 17rem;
-  --z: 40px;
-  --rx: 14deg;
-  --rz: 6deg;
-}
-.fragment-viral {
-  --x: -23rem;
-  --y: -7rem;
-  --z: -400px;
-  --ry: 34deg;
-  --rz: -3deg;
-}
-.fragment-bp {
-  --x: 21rem;
-  --y: 3rem;
-  --z: -420px;
-  --ry: -36deg;
-}
-.fragment-onset {
-  --x: -8rem;
-  --y: 18rem;
-  --z: 160px;
-  --rz: -12deg;
-}
-.fragment-pin {
-  --x: 19rem;
-  --y: -15rem;
-  --z: -300px;
-  --ry: -14deg;
-}
-
-/* The tag */
-.tag3d {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 17rem;
-  transform-style: preserve-3d;
-  translate: -50% -42%;
-}
-
-.tag-string {
-  position: absolute;
-  bottom: calc(100% - 2.4rem);
-  left: calc(50% - 1px);
-  width: 2px;
-  height: 100vh;
-  background: linear-gradient(transparent, var(--paper) 70%);
-  opacity: 0.6;
-}
-
-.tag-turn {
-  display: grid;
-  transform-style: preserve-3d;
-  transform: rotateY(-22deg) rotateX(6deg);
-}
-
-.tag {
-  grid-area: 1 / 1;
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-4) 0;
-  background: var(--manila);
-  color: var(--ink);
-  backface-visibility: hidden;
-  clip-path: polygon(
-    var(--tag-cut) 0,
-    calc(100% - var(--tag-cut)) 0,
-    100% var(--tag-cut),
-    100% 100%,
-    0 100%,
-    0 var(--tag-cut)
-  );
-}
-
-.tag-back {
-  transform: rotateY(180deg);
-  padding-bottom: var(--space-4);
-}
-
-.tag-hole {
-  position: absolute;
-  top: 1.2rem;
-  left: calc(50% - 0.7rem);
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  background: var(--asphalt);
-  box-shadow: 0 0 0 4px var(--manila-edge);
-}
-
-.tag-title {
-  font-size: var(--step-3);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
-  line-height: 1;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-1);
-}
-
-.tag-steps {
+.preview-steps {
   margin: 0;
-  padding-left: 1.4rem;
-  color: var(--ballpoint);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  border-top: 2px solid var(--ink);
+}
+
+.preview-steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: step;
+  /* Each step wipes in, left to right, as the plan writes itself. Clipping, not fading, so the
+     text keeps full contrast whenever it is visible. */
+  clip-path: inset(0 calc((1 - clamp(0, var(--write, 1) * 3 - var(--n), 1)) * 100%) 0 0);
+}
+
+.preview-steps li:last-child {
+  border-bottom: 0;
+}
+
+.preview-steps li::before {
+  content: counter(step);
+  color: var(--signal-ink);
   font-size: var(--step-1);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: 900;
+  font-stretch: var(--wide);
+  line-height: 1.2;
 }
 
-.tag-sbar {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
+.preview-steps li:nth-child(1) {
+  --n: 0;
 }
 
-.tag-sbar div {
-  display: grid;
-  grid-template-columns: 1.6rem 1fr;
+.preview-steps li:nth-child(2) {
+  --n: 1;
 }
 
-.tag-sbar dt {
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
-  font-size: var(--step-1);
-  line-height: 1.1;
+.preview-steps li:nth-child(3) {
+  --n: 2;
 }
 
-.tag-sbar dd {
-  margin: 0;
-  color: var(--ballpoint);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.tag-strip {
-  display: grid;
-  place-items: center;
-  margin: var(--space-2) calc(var(--space-4) * -1) 0;
-  padding: var(--space-3);
-  background: var(--triage-red);
-  color: #fff;
-  font-size: var(--step-2);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
-  border-top: 3px dashed var(--manila);
-}
-
-/* Motion: one arrival on load, then the scroll story. Only when motion is welcome. */
-@media (prefers-reduced-motion: no-preference) {
-  .fragment-body {
-    animation: arrive 1.5s cubic-bezier(0.16, 0.8, 0.2, 1) both;
-  }
-
-  .fragment:nth-child(3n) .fragment-body {
-    animation-delay: 0.08s;
-  }
-  .fragment:nth-child(3n + 1) .fragment-body {
-    animation-delay: 0.16s;
-  }
-
-  .tag3d {
-    animation: tag-hang 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-}
-
-@keyframes arrive {
-  from {
-    translate: -50% -50% -1600px;
-    opacity: 0;
-  }
-}
-
-@keyframes tag-hang {
-  0% {
-    rotate: z 12deg;
-    opacity: 0;
-  }
-  30% {
-    rotate: z -7deg;
-    opacity: 1;
-  }
-  55% {
-    rotate: z 3deg;
-  }
-  78% {
-    rotate: z -1.5deg;
-  }
-  100% {
-    rotate: z 0deg;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 60rem) {
-    .stage {
-      height: 300vh;
-      view-timeline: --stage block;
-    }
-
-    .stage-pin {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 0;
-    }
-
-    .fragment {
-      animation: absorb linear both;
-      animation-timeline: --stage;
-      animation-range: contain 0% contain 46%;
-    }
-
-    .tag-steps li {
-      animation: write linear both;
-      animation-timeline: --stage;
-    }
-
-    .tag-steps li:nth-child(1) {
-      animation-range: contain 30% contain 40%;
-    }
-    .tag-steps li:nth-child(2) {
-      animation-range: contain 38% contain 48%;
-    }
-    .tag-steps li:nth-child(3) {
-      animation-range: contain 46% contain 56%;
-    }
-    .tag-steps li:nth-child(4) {
-      animation-range: contain 54% contain 64%;
-    }
-
-    .tag-turn {
-      animation: turn linear both;
-      animation-timeline: --stage;
-      animation-range: contain 0% contain 90%;
-    }
-
-    .tag-strip {
-      animation: strip-tear linear both;
-      animation-timeline: --stage;
-      animation-range: contain 66% contain 76%;
-    }
-  }
-}
-
-@keyframes absorb {
-  55% {
-    transform: translate3d(calc(var(--x) * 0.45), calc(var(--y) * 0.45), calc(var(--z) - 160px))
-      rotateX(calc(var(--rx, 0deg) * 2)) rotateY(calc(var(--ry, 0deg) * -1.5))
-      rotateZ(calc(var(--rz, 0deg) * 4));
-    opacity: 1;
-  }
-
-  to {
-    transform: translate3d(0, 0, -120px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.15);
-    opacity: 0;
-  }
-}
-
-@keyframes write {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes turn {
-  0% {
-    transform: rotateY(-22deg) rotateX(6deg);
-  }
-  40%,
-  70% {
-    transform: rotateY(0deg) rotateX(0deg) scale(1.2);
-  }
-  100% {
-    transform: rotateY(180deg) rotateX(0deg) scale(1.2);
-  }
-}
-
-@keyframes strip-tear {
-  to {
-    rotate: 10deg;
-    translate: 1.5rem 7rem;
-    opacity: 0;
-  }
-}
-
-/* How it decides */
+/* How it decides: three stages in order, numbered because they run in sequence. */
 .how {
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-6) clamp(var(--space-3), 4vw, var(--space-5));
+  gap: var(--space-5);
+  padding: var(--space-6) var(--gutter);
+  background: var(--paper);
 }
 
 .how h2 {
   font-size: var(--step-4);
-  font-stretch: var(--stretch-display);
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .how-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -542,50 +309,149 @@
 }
 
 .how-list li {
-  counter-increment: stage;
   display: grid;
   align-content: start;
   gap: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 4px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  counter-increment: stage;
 }
 
 .how-list li::before {
   content: counter(stage);
+  color: var(--signal-ink);
   font-size: var(--step-4);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
+  font-weight: 900;
+  font-stretch: var(--wide);
   line-height: 1;
-  color: var(--ballpoint);
 }
 
 .how-list h3 {
   font-size: var(--step-2);
 }
 
-.how-count {
-  font-size: var(--step-1);
-  font-weight: 700;
+.how-list p {
+  color: var(--ink-soft);
 }
 
-@media (max-width: 60rem) {
-  .stage-pin {
-    grid-template-columns: minmax(0, 1fr);
+.how-count {
+  justify-self: start;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  font-weight: 650;
+}
+
+/* With motion, on wide screens: pin the hero and let the scroll tell the story. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 60rem) {
+  .lifeline {
+    height: 260svh;
   }
 
-  .scene {
-    height: 30rem;
-    perspective: 900px;
+  .lifeline-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+}
+
+@media (min-width: 60rem) {
+  body[data-route='landing'] .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+    border-bottom: 0;
   }
 
-  .scene-space {
-    scale: 0.62;
+  body[data-route='landing'] .language-switch {
+    background: rgb(255 255 255 / 16%);
   }
 
-  .fragment-viral,
-  .fragment-bp,
-  .fragment-pin,
-  .fragment-hindi {
+  body[data-route='landing'] .language-switch button {
+    color: var(--white);
+  }
+
+  body[data-route='landing'] .language-switch button[aria-pressed='true'] {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  body[data-route='landing'] .site-header .language-switch :focus-visible {
+    outline-color: var(--white);
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .lifeline-pin {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy {
+    padding-bottom: var(--space-5);
+  }
+
+  .hero-copy {
+    padding-top: var(--space-5);
+  }
+
+  /* Phones: the stage is its own block and the card overlaps its foot, whatever the card's height. */
+  .hero-visual {
+    min-height: 0;
+    padding: 0 var(--space-3) var(--space-4);
+  }
+
+  .stage {
+    position: relative;
+    inset: auto;
+    height: 26rem;
+    margin: 0 calc(-1 * var(--space-3));
+  }
+
+  .plan-preview {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    margin-top: -6rem;
+  }
+
+  .tag-bp {
+    left: 52%;
+    top: 5%;
+  }
+
+  .tag-voice {
+    left: 6%;
+    top: 12%;
+  }
+
+  .tag-hindi {
+    top: 30%;
+  }
+
+  .tag-bangla {
+    top: 46%;
+  }
+
+  .tag-forward {
+    top: 58%;
+  }
+
+  .how-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 30rem) {
+  .preview-calls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .preview-clock {
+    grid-column: 1 / -1;
+  }
+
+  .tag-forward {
     display: none;
   }
 }

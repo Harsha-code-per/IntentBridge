@@ -1,4 +1,4 @@
-/** The plan as a triage tag: the strip colour is the severity; sections follow the order of action. */
+/** The plan as one card: the top band and badge carry the severity; sections follow the order of action. */
 import type { ReactElement } from 'react';
 import type { BridgeRequest } from '../../../shared/schemas/intake';
 import type { BridgeResponse } from '../../../shared/schemas/plan';

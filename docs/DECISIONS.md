@@ -35,16 +35,16 @@ Short records of the choices that shaped IntentBridge, newest last.
 **Decision.** Hono with the built-in secure headers, body limit and compression; Vite builds the client into `dist/client`.
 **Consequence.** No CORS surface; a strict CSP with no third-party origins.
 
-## 7. Native CSS 3D instead of WebGL
+## 7. One real 3D object, loaded last
 
 **Context.** The landing should feel like an Awwwards-level experience without hurting load time, CSP or accessibility.
-**Decision.** The hero is DOM fragments in CSS 3D space with scroll-driven animations (`animation-timeline: view()`), a small pointer-tilt hook, and a static fallback for reduced motion, small screens and browsers without scroll timelines.
-**Consequence.** No graphics library, text stays real text, and it runs on the compositor.
+**Decision.** The hero is one physical object: a glossy tube (three.js) that is tangled with the messy inputs of an emergency and pulls straight into a heartbeat as you scroll, leading into a sample plan. The shape is pure maths in `lib/lifeline-path.ts`, shared by the WebGL scene, the static SVG poster and the unit tests. The scene is a separate chunk imported after the page is idle, only when motion is allowed and WebGL 2 exists; otherwise the poster stays. Lenis smooths scrolling and is off under reduced motion.
+**Consequence.** First paint does not wait for WebGL, the scene costs nothing for people who ask for less motion, and the story still reads without it (tags, plan card and “How it decides” are real text).
 
 ## 8. Code-split the bridge page
 
 **Decision.** `React.lazy` loads the bridge page and zod only on `/app`; zod is configured `jitless` inside that chunk.
-**Consequence.** The landing’s entry script dropped from 107 KB to 79 KB gzip.
+**Consequence.** The landing never downloads the bridge code or zod; its entry script is 86 KB gzip.
 
 ## 9. Audio goes to Gemini as audio
 

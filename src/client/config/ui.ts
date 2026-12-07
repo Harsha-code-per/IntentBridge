@@ -28,3 +28,25 @@ export const LOCATION_ROUNDING = 100;
 
 /** HTTP statuses the client reacts to. */
 export const HTTP_STATUS = { badRequest: 400, tooManyRequests: 429 } as const;
+
+/**
+ * The landing page's 3D lifeline (lib/lifeline-path.ts, lib/lifeline-scene.ts). Lengths are scene
+ * units; the camera frames about ±3 units vertically. `stagger` is how far ahead the top of the
+ * line straightens compared with the bottom.
+ */
+export const LIFELINE = {
+  points: 64,
+  halfHeight: 2.6,
+  beatAt: 0.22,
+  beatWidth: 0.1,
+  beatHeight: 1,
+  stagger: 0.6,
+  tubeRadius: 0.11,
+  tubeSegments: 320,
+  tubeSides: 20,
+  /** Portion of the scroll used to untangle; the rest writes the plan. */
+  untangleShare: 0.6,
+  /** Each frame moves this share of the way to the scroll target, for a soft follow. */
+  follow: 0.12,
+  maxPixelRatio: 2,
+} as const;

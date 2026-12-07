@@ -1,4 +1,4 @@
-// Fakes for browser APIs jsdom lacks: matchMedia, clipboard, AudioContext, MediaRecorder, geolocation.
+// Fakes for browser APIs jsdom lacks: matchMedia, ResizeObserver, clipboard, AudioContext, MediaRecorder, geolocation.
 import { vi } from 'vitest';
 import { STROKE_RESULT } from './fixtures';
 
@@ -9,6 +9,13 @@ export function installBrowserFakes(): void {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
   vi.stubGlobal('fetch', (url: string) =>
     Promise.resolve(
       new Response(JSON.stringify(url.includes('stats') ? { total: 12 } : STROKE_RESULT), {

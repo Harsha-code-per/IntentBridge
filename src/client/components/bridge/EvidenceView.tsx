@@ -1,5 +1,5 @@
 /**
- * "What we understood": the user's own text with every quoted sign marked in ballpoint, plus the
+ * "What we understood": the user's own text with every quoted sign marked, plus the
  * list of signs. Proof that nothing in the plan was invented.
  */
 import type { ReactElement } from 'react';

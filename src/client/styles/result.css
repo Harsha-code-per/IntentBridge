@@ -1,17 +1,15 @@
-/* The result tag and everything on it. */
+/*
+ * The plan: one white card, sections in the order of action. Severity shows three ways at once:
+ * in words, as the colour of the top band and badge, and on a labelled meter.
+ */
 .result-tag,
 .result-placeholder {
   position: relative;
-  padding: calc(var(--space-5) + 0.5rem) clamp(var(--space-3), 3vw, var(--space-4)) var(--space-4);
-  background: var(--manila);
-  clip-path: polygon(
-    var(--tag-cut) 0,
-    calc(100% - var(--tag-cut)) 0,
-    100% var(--tag-cut),
-    100% 100%,
-    0 100%,
-    0 var(--tag-cut)
-  );
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
   view-transition-name: result-tag;
 }
 
@@ -20,65 +18,54 @@
   gap: var(--space-4);
 }
 
-.result-tag::before,
-.result-placeholder::before {
-  content: '';
-  position: absolute;
-  top: 1rem;
-  left: calc(50% - 0.65rem);
-  width: 1.3rem;
-  height: 1.3rem;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 4px var(--manila-edge);
-}
-
 .result-placeholder {
   min-height: 24rem;
 }
 
 .result-placeholder.is-loading {
-  opacity: 0.55;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
 }
 
-.result-placeholder .example {
-  background: var(--paper);
-}
-
+.result-placeholder.is-loading::before,
 .result-placeholder.is-loading::after {
   content: '';
-  position: absolute;
-  left: var(--space-4);
-  top: 6rem;
-  height: 3px;
-  width: 0;
-  background: var(--ballpoint);
-  animation: write 1.6s ease-in-out infinite;
+  height: 1.25rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--paper) 25%, var(--line) 50%, var(--paper) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
 }
 
-@keyframes write {
+.result-placeholder.is-loading::before {
+  height: 3rem;
+  width: 75%;
+}
+
+@keyframes shimmer {
   to {
-    width: calc(100% - var(--space-5));
+    background-position: -200% 0;
   }
 }
 
+/* The band across the top carries the severity colour. */
 .result-strip {
-  margin: 0 calc(clamp(var(--space-3), 3vw, var(--space-4)) * -1);
-  height: 1rem;
-  order: -1;
-  border-bottom: 3px dashed var(--manila);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.6rem;
 }
 
 .severity-critical .result-strip {
-  background: var(--triage-red);
+  background: var(--signal);
 }
 
 .severity-urgent .result-strip {
-  background: var(--triage-yellow);
+  background: var(--amber);
 }
 
 .severity-advice .result-strip {
-  background: var(--triage-green);
+  background: var(--safe);
 }
 
 .tag-head {
@@ -87,19 +74,41 @@
 }
 
 .tag-severity {
-  font-weight: 800;
-  font-stretch: var(--stretch-label);
+  justify-self: start;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--step--1);
+  font-weight: 700;
 }
 
 .severity-critical .tag-severity {
-  color: var(--triage-red-dark);
+  background: var(--signal);
+  color: var(--white);
+}
+
+.severity-urgent .tag-severity {
+  background: var(--amber-tint);
+  color: var(--amber);
+}
+
+.severity-advice .tag-severity {
+  background: var(--safe-tint);
+  color: var(--safe);
 }
 
 .tag-head h2 {
-  font-size: var(--step-3);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
+  font-size: var(--step-4);
+  font-weight: 900;
   line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.tag-head h2:focus {
+  outline: none;
+}
+
+.tag-head h2:focus-visible {
+  outline: 3px solid var(--navy);
 }
 
 .urgency {
@@ -107,27 +116,33 @@
   align-items: center;
   gap: var(--space-2);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .urgency meter {
   flex: 1;
-  height: 0.9rem;
+  height: 0.75rem;
 }
 
 .tag-provenance {
+  justify-self: start;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--navy-tint);
+  color: var(--navy);
   font-size: var(--step--1);
-  color: var(--ink-soft);
+  font-weight: 650;
 }
 
 .result-tag h3 {
-  font-size: var(--step-1);
   margin-bottom: var(--space-2);
+  font-size: var(--step-1);
 }
 
-/* Calls */
+/* Calls: big one-tap tiles; the first (most urgent) is red. */
 .contacts ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -136,58 +151,79 @@
 
 .call {
   display: grid;
-  min-width: 8rem;
-  min-height: var(--target);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-control);
+  min-height: 5rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-tile);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--white);
   text-decoration: none;
+  transition: translate 0.2s var(--ease-out);
+}
+
+.call:hover {
+  translate: 0 -2px;
 }
 
 .contacts li:first-child .call {
-  background: var(--triage-red);
-  color: #fff;
+  background: var(--signal);
 }
 
 .call-number {
   font-size: var(--step-3);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
+  font-weight: 900;
+  font-stretch: var(--wide);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .call-name {
   font-size: var(--step--1);
 }
 
-/* Time window and CPR */
+.call :focus-visible,
+.call:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Time and CPR: the two live instruments. */
 .time-window,
 .cpr {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-3);
-  background: var(--paper);
-  border-left: 6px solid var(--ink);
+  padding: var(--space-4);
+  border-radius: var(--radius-tile);
+}
+
+.time-window {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.time-window h3 {
+  margin: 0;
 }
 
 .clock {
-  font-size: var(--step-display);
+  font-size: clamp(3rem, 8vw, 4.5rem);
   font-weight: 800;
-  font-stretch: var(--stretch-display);
+  font-stretch: var(--narrow);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
 }
 
 .time-window progress {
   width: 100%;
-  height: 0.8rem;
-  accent-color: var(--triage-red);
+  height: 0.5rem;
+  accent-color: var(--signal);
 }
 
 .window-over {
   font-weight: 700;
-  color: var(--triage-red-dark);
+}
+
+.cpr {
+  justify-items: start;
+  background: var(--signal-tint);
 }
 
 .cpr-pulse {
@@ -196,10 +232,10 @@
   width: 7rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--triage-red);
-  color: #fff;
+  background: var(--signal);
+  color: var(--white);
   font-size: var(--step-4);
-  font-weight: 800;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
@@ -211,40 +247,43 @@
   0% {
     scale: 0.86;
   }
+
   100% {
     scale: 1;
   }
 }
 
-/* Steps */
+/* Steps: red numbers, ruled lines, reasons one tap away. */
 .steps ol {
   display: grid;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
+  border-top: 2px solid var(--ink);
 }
 
 .step {
   counter-increment: step;
   display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr);
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   column-gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .step::before {
   content: counter(step);
   grid-row: span 2;
-  font-size: var(--step-3);
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
-  line-height: 1;
-  color: var(--ballpoint);
+  color: var(--signal-ink);
+  font-size: var(--step-2);
+  font-weight: 900;
+  font-stretch: var(--wide);
+  line-height: 1.1;
 }
 
 .step-avoid::before {
-  color: var(--triage-red-dark);
+  color: var(--ink);
 }
 
 .step-text {
@@ -253,20 +292,25 @@
   line-height: 1.35;
 }
 
+.step-avoid .step-text {
+  text-decoration: underline var(--signal) 3px;
+  text-underline-offset: 0.3em;
+}
+
 .step details {
-  font-size: var(--step--1);
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
 }
 
 .step summary {
-  min-height: var(--target);
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  min-height: var(--target);
+  font-weight: 650;
   cursor: pointer;
-  color: var(--ink-soft);
-  font-weight: 700;
 }
 
-/* Signals and evidence */
+/* Checks: weather and forwarded claims. */
 .signals ul,
 .evidence-list {
   display: grid;
@@ -277,38 +321,40 @@
 }
 
 .signal {
-  padding: var(--space-2) var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-tile);
   background: var(--paper);
-  border-left: 6px solid var(--ink-soft);
 }
 
 .signal-false,
 .signal-warning {
-  border-left-color: var(--triage-red);
+  background: var(--signal-tint);
 }
 
 .signal-ok {
-  border-left-color: var(--triage-green);
+  background: var(--safe-tint);
 }
 
 .signal-title {
   font-weight: 750;
 }
 
+/* Proof: the user's own words, marked where the model read something. */
 .evidence-text {
   margin: var(--space-2) 0;
   padding: var(--space-3);
+  border-radius: var(--radius-tile);
   background: var(--paper);
-  font-size: var(--step-1);
-  line-height: 1.5;
+  font-size: var(--step-0);
 }
 
 mark {
-  background: none;
-  color: var(--ballpoint);
-  font-weight: 700;
-  text-decoration: underline 2px var(--ballpoint);
-  text-underline-offset: 0.18em;
+  padding: 0 0.15em;
+  border-radius: 4px;
+  background: #ffd7d2;
+  color: var(--ink);
 }
 
 .evidence-label {
@@ -316,13 +362,15 @@ mark {
 }
 
 .evidence-list q {
-  color: var(--ballpoint);
+  color: var(--ink-soft);
 }
 
-/* Handoff */
+/* Handoff for the doctor. */
 .handoff {
-  padding: var(--space-3);
-  background: #fff;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-tile);
   border: 2px solid var(--ink);
 }
 
@@ -333,9 +381,9 @@ mark {
 }
 
 .handoff dt {
-  font-weight: 750;
   font-size: var(--step--1);
-  color: var(--ink-soft);
+  font-weight: 700;
+  color: var(--ink-muted);
 }
 
 .handoff dd {
@@ -343,7 +391,7 @@ mark {
 }
 
 .handoff .is-warning dd {
-  color: var(--triage-red-dark);
+  color: var(--signal-ink);
   font-weight: 700;
 }
 
@@ -352,19 +400,19 @@ mark {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 
 .request-error {
-  padding: var(--space-3);
-  border: 4px solid var(--triage-red);
-  background: #fff;
-  font-weight: 700;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--signal-deep);
+  background: var(--signal-tint);
+  font-weight: 650;
 }
 
-/* The tag swings in through 3D space, like one hung on a patient: a View Transition. */
+/* The plan swings in through 3D space when it arrives (View Transition). */
 ::view-transition-new(result-tag) {
-  animation: tag-drop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: tag-drop 0.8s var(--ease-out) both;
   transform-origin: 50% 0;
 }
 
@@ -375,19 +423,19 @@ mark {
 
 @keyframes tag-drop {
   from {
-    transform: perspective(1200px) rotateX(-70deg) translateZ(-200px);
+    transform: perspective(1200px) rotateX(-60deg) translateZ(-200px);
     opacity: 0;
   }
 
   60% {
-    transform: perspective(1200px) rotateX(8deg);
+    transform: perspective(1200px) rotateX(6deg);
     opacity: 1;
   }
 }
 
 @keyframes tag-leave {
   to {
-    transform: perspective(1200px) rotateX(60deg) translateY(2rem);
+    transform: perspective(1200px) rotateX(50deg) translateY(2rem);
     opacity: 0;
   }
 }
@@ -405,7 +453,7 @@ mark {
     display: block;
     padding: 0;
     background: none;
-    clip-path: none;
+    box-shadow: none;
   }
 
   .handoff-actions {

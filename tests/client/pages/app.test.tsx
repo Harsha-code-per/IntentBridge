@@ -24,9 +24,14 @@ afterEach(() => {
 describe('landing page', () => {
   it('shows the promise, today’s count and a call-112 link', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Say what’s happening.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Untangle the worst minute of someone’s day.',
+    );
     expect(screen.getByRole('link', { name: 'Call 112 now' })).toHaveAttribute('href', 'tel:112');
-    expect(screen.getByRole('img', { name: /triage tag/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /tangled lifeline/ })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Example plan for a stroke' })).toBeInTheDocument();
+    const hero = screen.getByRole('region', { name: /Untangle/ });
+    expect(hero.style.getPropertyValue('--write')).toBe('0.000');
     expect(await screen.findByText('12 situations bridged today')).toBeInTheDocument();
   });
 
@@ -35,7 +40,7 @@ describe('landing page', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'हिन्दी' }));
     expect(document.documentElement.lang).toBe('hi');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('बताइए क्या हो रहा है।');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('उलझन सुलझाइए।');
     await user.click(screen.getByRole('button', { name: 'বাংলা' }));
     expect(screen.getByRole('button', { name: 'বাংলা' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -50,7 +55,7 @@ describe('landing page', () => {
     ).toBeInTheDocument();
     window.history.pushState(null, '', '/');
     window.dispatchEvent(new PopStateEvent('popstate'));
-    expect(await screen.findByText('Get the next safe step.')).toBeInTheDocument();
+    expect(await screen.findByText('of someone’s day.')).toBeInTheDocument();
   });
 });
 

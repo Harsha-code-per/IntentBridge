@@ -4,17 +4,19 @@ Measured on the production build (`npm run build`).
 
 ## Client
 
-| Asset                                           | Size (gzip)   | When                                                |
-| ----------------------------------------------- | ------------- | --------------------------------------------------- |
-| Entry JS (React, landing, labels)               | 79 KB         | every page                                          |
-| Bridge chunk (form, result, zod schemas)        | 31 KB         | only on `/app`, via `React.lazy`                    |
-| CSS                                             | 6 KB          | every page                                          |
-| Anek Latin (variable, width + weight)           | ~104 KB woff2 | first paint, `font-display: swap`                   |
-| Anek Devanagari / Bangla (weight-only variable) | 258 / 156 KB  | only when those characters appear (`unicode-range`) |
+| Asset                                                 | Size (gzip)  | When                                                            |
+| ----------------------------------------------------- | ------------ | --------------------------------------------------------------- |
+| Entry JS (React, landing, labels, Lenis)              | 86 KB        | every page                                                      |
+| 3D lifeline (three.js scene)                          | 136 KB       | landing only, after the page is idle; never with reduced motion |
+| Bridge chunk (form, result, zod schemas)              | 31 KB        | only on `/app`, via `React.lazy`                                |
+| CSS                                                   | 6 KB         | every page                                                      |
+| Archivo Latin (variable, width + weight)              | 90 KB woff2  | first paint, `font-display: swap`                               |
+| Noto Sans Devanagari / Bengali (weight-only variable) | 120 / 108 KB | only when those characters appear (`unicode-range`)             |
 
-- The landing page never downloads zod or the bridge code.
-- Devanagari and Bangla use the weight-only variable font, about a third of the width-axis file.
-- The 3D hero is native CSS: transforms, `perspective` and scroll-driven animations run on the compositor. There is no WebGL and no animation library. Pointer tilt writes two CSS variables at most once per animation frame.
+- The landing page never downloads zod or the bridge code, and the 3D scene never blocks first paint: a static SVG drawing of the same line is in the HTML, and the scene fades in over it once loaded.
+- The scene renders on demand: a frame is drawn only while the line or the tilt is still easing towards a new target, then the loop stops. The tube geometry is rebuilt only when the shape actually changes.
+- Device pixel ratio is capped at 2 for the WebGL canvas.
+- Scroll progress is read once per animation frame and written to two CSS variables; the plan card's reveal is pure CSS.
 - Photos are downscaled in the browser (long edge ≤ 1280 px, JPEG 0.82) before upload. A multi-megabyte phone photo becomes a few hundred kilobytes.
 - Hashed assets are served with `Cache-Control: public, max-age=31536000, immutable`; responses are compressed.
 

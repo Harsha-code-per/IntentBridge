@@ -6,6 +6,7 @@ import { SiteHeader } from './components/layout/SiteHeader';
 import { translator } from './config/labels';
 import { LanguageContext } from './hooks/language';
 import { useRoute } from './hooks/useRoute';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { LandingPage } from './pages/LandingPage';
 
 /** The bridge (form, schemas, result) is its own chunk: the landing page never downloads it. */
@@ -15,9 +16,13 @@ export function App(): ReactElement {
   const { route, go } = useRoute();
   const [language, setLanguage] = useState<Language>('en');
   const value = useMemo(() => ({ language, setLanguage, t: translator(language) }), [language]);
+  useSmoothScroll();
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+  useEffect(() => {
+    document.body.dataset.route = route;
+  }, [route]);
   return (
     <LanguageContext value={value}>
       <SiteHeader go={go} />

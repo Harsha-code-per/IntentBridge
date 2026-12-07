@@ -130,9 +130,9 @@ src/
     main.ts        the only composition root: reads env, picks implementations
   client/
     config/        labels (en, hi, bn), UI timings, landing scene content
-    hooks/         language, routing, bridge request, form, recorder, countdown, CPR beat, tilt
-    lib/           API client, media, handoff text, quote marking
-    components/    layout, landing (3D scene, tag), bridge (form, result tag and its parts)
+    hooks/         language, routing, bridge request, form, recorder, countdown, CPR beat, lifeline, smooth scroll
+    lib/           API client, media, handoff text, quote marking, lifeline shape and its WebGL scene
+    components/    layout, landing (lifeline stage, sample plan), bridge (form, result card and its parts)
     pages/         landing, bridge (lazy-loaded)
     styles/        tokens, base, landing, bridge, result
 tests/             mirrors src: server, client
@@ -147,7 +147,7 @@ Named patterns: **strategy registry** (protocols), **ports and adapters** (AI mo
 | ----------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Code quality      | [CODE_QUALITY.md](CODE_QUALITY.md), layout above, `eslint.config.js` | strict TS, 0 lint warnings, complexity ≤ 8, functions ≤ 30 lines (60 for components)                                 |
 | Security          | [SECURITY.md](SECURITY.md)                                           | strict CSP (no inline, no eval), same-origin checks, rate limit, body limit, fenced prompts, 0 known vulnerabilities |
-| Efficiency        | [EFFICIENCY.md](EFFICIENCY.md)                                       | landing JS 79 KB gzip, bridge chunk 31 KB on demand; AI cached; parallel signals                                     |
+| Efficiency        | [EFFICIENCY.md](EFFICIENCY.md)                                       | landing JS 86 KB gzip, 3D scene after idle, bridge 31 KB on demand; AI cached                                        |
 | Testing           | [TESTING.md](TESTING.md)                                             | 114 unit/component/HTTP tests, ~97.7% line coverage; 13 e2e runs with axe                                            |
 | Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md)                                 | axe WCAG 2.2 AA clean in e2e on desktop and phone; keyboard path tested; reduced motion                              |
 | Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md), the brief table above  | every phrase of the brief mapped to a working feature                                                                |

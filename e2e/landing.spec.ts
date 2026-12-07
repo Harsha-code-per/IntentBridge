@@ -6,7 +6,7 @@ test('landing is accessible, fits the screen and runs without console or CSP err
 }) => {
   const errors = watchConsole(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Say what’s happening.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Untangle the worst minute');
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
   await page.mouse.wheel(0, 1200);
@@ -14,11 +14,22 @@ test('landing is accessible, fits the screen and runs without console or CSP err
   expect(errors).toEqual([]);
 });
 
+test('the 3D lifeline replaces its still drawing, and reduced motion keeps the drawing', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.stage')).toHaveClass(/is-live/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('.stage-poster')).toBeVisible();
+  await expect(page.locator('.stage')).not.toHaveClass(/is-live/);
+});
+
 test('switching to Hindi and Bengali relabels the page and stays accessible', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'हिन्दी' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('बताइए क्या हो रहा है।');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('उलझन सुलझाइए।');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'বাংলা' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
