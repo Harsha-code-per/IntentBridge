@@ -8,8 +8,8 @@ npm run test:e2e        # Playwright: production build, desktop Chrome and Pixel
 ## Numbers
 
 - **114 Vitest tests in 25 files**: 85 server, 29 client.
-- **Coverage**: about 97.7% lines, 92% branches, 96% functions. CI fails below 95 / 90 / 95.
-- **13 Playwright runs** (7 tests across desktop and Pixel 7; the keyboard test runs on desktop only).
+- **Coverage**: 97.9% lines, 91.8% branches, 96.5% functions (126 tests). CI fails below 95 / 90 / 95.
+- **15 Playwright runs** (8 tests across desktop and Pixel 7; the keyboard test runs on desktop only).
 
 ## What is covered
 

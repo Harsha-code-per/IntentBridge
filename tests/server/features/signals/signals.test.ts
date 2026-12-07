@@ -5,7 +5,7 @@ import { mythChecker } from '../../../../src/server/features/signals/providers/m
 import { composeCheckers } from '../../../../src/server/features/signals/providers/composite-checker';
 import { withWeatherCache } from '../../../../src/server/features/signals/providers/cached-weather';
 import type { ClaimChecker, WeatherProvider } from '../../../../src/server/features/signals/types';
-import { LruCache } from '../../../../src/server/lib/cache';
+import { lruCache } from '../../../../src/server/lib/cache';
 import { silentLogger } from '../../../../src/server/lib/logger';
 import { context, situation } from '../../helpers';
 
@@ -71,7 +71,7 @@ describe('composite checker', () => {
 describe('cached weather', () => {
   it('reuses one answer for nearby points', async () => {
     const current = vi.fn().mockResolvedValue({ feelsLikeC: 30, precipitationMm: 0 });
-    const weather = withWeatherCache({ current }, new LruCache({ maxEntries: 5, ttlMs: 1000 }));
+    const weather = withWeatherCache({ current }, lruCache({ maxEntries: 5, ttlMs: 1000 }));
     await weather.current(22.5726, 88.3639);
     await weather.current(22.5701, 88.3612);
     expect(current).toHaveBeenCalledTimes(1);

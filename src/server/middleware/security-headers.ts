@@ -1,31 +1,34 @@
 /**
- * Browser hardening on every response: strict CSP, HSTS, nosniff, no framing, a tight
- * Permissions-Policy. Policy values live in config/security-policy.ts; this file only applies them
- * through Hono's built-in `secureHeaders` (no custom header code to get wrong).
+ * Browser hardening on every response: Hono's built-in `secureHeaders` for the standard set (HSTS,
+ * nosniff, no framing, isolation, referrer, Permissions-Policy), then the app's own CSP from
+ * config/security-policy.ts.
  */
 import type { MiddlewareHandler } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import {
+  ALLOWED_FEATURES,
   CONTENT_SECURITY_POLICY,
-  HSTS_MAX_AGE_SECONDS,
-  PERMISSIONS_POLICY,
+  STRICT_TRANSPORT,
 } from '../config/security-policy';
+
+const ONLY_HERE = ['self'];
 
 /** Middleware that sets the full security header set. */
 export function securityHeaders(): MiddlewareHandler {
-  return secureHeaders({
-    contentSecurityPolicy: CONTENT_SECURITY_POLICY,
-    strictTransportSecurity: `max-age=${String(HSTS_MAX_AGE_SECONDS)}; includeSubDomains; preload`,
+  const standard = secureHeaders({
+    strictTransportSecurity: STRICT_TRANSPORT,
     xFrameOptions: 'DENY',
     referrerPolicy: 'strict-origin-when-cross-origin',
     crossOriginOpenerPolicy: 'same-origin',
     crossOriginResourcePolicy: 'same-origin',
     permissionsPolicy: {
-      camera: [...PERMISSIONS_POLICY.camera],
-      microphone: [...PERMISSIONS_POLICY.microphone],
-      geolocation: [...PERMISSIONS_POLICY.geolocation],
+      ...Object.fromEntries(ALLOWED_FEATURES.map((feature) => [feature, ONLY_HERE])),
       payment: [],
       usb: [],
     },
   });
+  return async (c, next) => {
+    await standard(c, next);
+    c.header('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  };
 }

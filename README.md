@@ -1,21 +1,39 @@
 # IntentBridge
 
-**Say what’s happening. Get the next safe step.**
+**Untangle the worst minute of someone’s day.**
+Messy voice, photo or text in. A verified first-aid plan out, in seconds, in English, हिन्दी or বাংলা.
 
-A panicked bystander or family member sends whatever they have: a voice note in Hindi, a photo of a prescription, a forwarded WhatsApp “cure”, or one messy sentence. IntentBridge turns it, in seconds, into a **verified action card**:
+[![CI](https://github.com/Harsha-code-per/IntentBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsha-code-per/IntentBridge/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Harsha-code-per/IntentBridge/actions/workflows/codeql.yml/badge.svg)](https://github.com/Harsha-code-per/IntentBridge/actions/workflows/codeql.yml)
+![Coverage](https://img.shields.io/badge/coverage-97.9%25-brightgreen)
+![WCAG 2.2 AA](https://img.shields.io/badge/axe-WCAG%202.2%20AA%20clean-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**Live app:** https://intentbridge-877236033964.asia-south1.run.app
+
+![IntentBridge landing page: the headline beside a red panel where a glossy 3D line, tangled with a voice note, Hindi and Bengali messages and a blood-pressure reading, pulls straight into a heartbeat as you scroll](docs/images/landing.jpg)
+
+A panicked bystander or family member sends whatever they have: a voice note in Hindi, a photo of a prescription, a forwarded WhatsApp “cure”, or one messy sentence. IntentBridge turns it into a **verified action card**:
 
 - ordered first-aid steps, each with its reason and the guideline it comes from;
 - the right numbers to call, from a reviewed directory, as one-tap calls;
 - the time that matters (stroke 4.5 h, burns 20 min), counting down live;
 - a CPR beat to push along to when someone is not breathing;
 - checks on what was forwarded or what the weather is doing;
-- an SBAR handoff card for the receiving doctor, in English, to copy, share or print.
+- an SBAR handoff card for the receiving doctor, to copy, share or print.
 
-It works in **English, हिन्दी and বাংলা**, including Hinglish.
+![A stroke plan: the input on the left; on the right, a card marked Critical with one-tap calls to 108 and 112, a live 3:49:59 countdown of the 4.5-hour treatment window, and ordered steps](docs/images/plan.jpg)
 
 > IntentBridge gives first-aid guidance. It is not a doctor. In danger, call 112.
 
-**Live:** https://intentbridge-877236033964.asia-south1.run.app **Stack:** TypeScript (strict), React 19, Vite, Hono, zod 4, Gemini, Cloud Run, Firestore.
+### Try it in 30 seconds
+
+1. Open the [live app](https://intentbridge-877236033964.asia-south1.run.app/app).
+2. Tap an example, such as **Papa can’t lift his arm** (stroke, with blood-thinner risks) or **বাবা অজ্ঞান** (Bengali, not breathing, so the CPR beat starts).
+3. Change **Who is helping** or **Where** and run it again: the plan changes with the context.
+4. Open **What we understood** to see every fact quoted from your own words, and **For the doctor** for the handoff card.
+
+**Stack:** TypeScript (strict), React 19, Vite, Hono, zod 4, three.js, Gemini, Cloud Run, Firestore.
 
 ## Chosen vertical
 
@@ -105,6 +123,15 @@ voice / photo / PDF / text ──► POST /api/bridge (same-origin, rate-limited
 | **Cloud Logging**                | Structured JSON logs with Cloud Logging severities                                                                                                                                                |
 | **Google Maps**                  | Nearest-hospital search link (no key, no tracking)                                                                                                                                                |
 
+## Design
+
+The interface follows one idea: **a tangled line pulled straight**. On the landing page a glossy 3D tube (three.js) is knotted up with the messy inputs of a real emergency: a voice note, a Hindi line, a Bengali line, a forwarded remedy, a blood-pressure reading. As you scroll it pulls taut into a single heartbeat, and the next section shows the calm plan that comes back.
+
+- **Palette:** white, near-black ink, one signal red for the emergency and a deep navy for time. Every text pair clears WCAG AA; red text uses a deeper red (6.6:1 on white).
+- **Type:** Archivo’s width axis carries the hierarchy (wide headings, normal reading, narrow clocks), with Noto Sans Devanagari and Bengali loaded only when those scripts appear.
+- **Motion with a fallback:** the WebGL scene loads after the page is idle and only with motion allowed; a static SVG of the same line is there first and stays for reduced motion or no WebGL. The sections after the hero move with native CSS scroll timelines, using transforms and clipping only, so text never loses contrast.
+- **The bridge page** is two white cards: the question on the left and the answer on the right. The examples stay in view while you fill in the form.
+
 ## Architecture
 
 ```
@@ -148,8 +175,8 @@ Named patterns: **strategy registry** (protocols), **ports and adapters** (AI mo
 | Code quality      | [CODE_QUALITY.md](CODE_QUALITY.md), layout above, `eslint.config.js` | strict TS, 0 lint warnings, complexity ≤ 8, functions ≤ 30 lines (60 for components)                                 |
 | Security          | [SECURITY.md](SECURITY.md)                                           | strict CSP (no inline, no eval), same-origin checks, rate limit, body limit, fenced prompts, 0 known vulnerabilities |
 | Efficiency        | [EFFICIENCY.md](EFFICIENCY.md)                                       | landing JS 86 KB gzip, 3D scene after idle, bridge 31 KB on demand; AI cached                                        |
-| Testing           | [TESTING.md](TESTING.md)                                             | 114 unit/component/HTTP tests, ~97.7% line coverage; 13 e2e runs with axe                                            |
-| Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md)                                 | axe WCAG 2.2 AA clean in e2e on desktop and phone; keyboard path tested; reduced motion                              |
+| Testing           | [TESTING.md](TESTING.md)                                             | 126 unit/component/HTTP tests, 97.9% line coverage; 15 e2e runs with axe                                             |
+| Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md)                                 | axe WCAG 2.2 AA clean in e2e on desktop and phone; Lighthouse 100; keyboard path tested; reduced motion              |
 | Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md), the brief table above  | every phrase of the brief mapped to a working feature                                                                |
 
 Decisions and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md).

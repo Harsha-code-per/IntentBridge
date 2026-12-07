@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CprCoach } from '../../../src/client/components/bridge/CprCoach';
-import { TimeWindow } from '../../../src/client/components/bridge/TimeWindow';
+import { TimeWindow, clockText } from '../../../src/client/components/bridge/TimeWindow';
 import { AttachmentControls } from '../../../src/client/components/bridge/AttachmentControls';
 import { LocationToggle } from '../../../src/client/components/bridge/LocationToggle';
 import { FakeAudioContext, FakeMediaRecorder, audioLog } from '../browser-fakes';
@@ -35,6 +35,12 @@ describe('CPR coach', () => {
 
 describe('time window', () => {
   const window = { label: 'Cooling window', totalMinutes: 20, remainingMinutes: 2 };
+
+  it('shows hours once the window is an hour or longer', () => {
+    expect(clockText(229 * 60 + 59)).toBe('3:49:59');
+    expect(clockText(3600)).toBe('1:00:00');
+    expect(clockText(59)).toBe('0:59');
+  });
 
   it('counts down live and says when the window has passed', () => {
     vi.useFakeTimers();

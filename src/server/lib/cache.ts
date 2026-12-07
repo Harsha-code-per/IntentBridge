@@ -1,45 +1,50 @@
 /**
- * A small least-recently-used cache with per-entry expiry. Used by the caching decorators so an
- * identical request never costs a second Gemini call or a second outbound API call
- * (EFFICIENCY.md, "Call once per unique request").
+ * A small least-recently-used cache with expiry, behind the caching decorators: an identical
+ * request never costs a second Gemini call or a second outbound API call (EFFICIENCY.md).
+ * A Map keeps insertion order, so re-inserting on every read keeps the stalest entry first.
  */
 
-interface Entry<V> {
-  value: V;
-  expiresAt: number;
+/** What the decorators need from a cache. */
+export interface LruCache<V> {
+  get: (key: string) => V | undefined;
+  set: (key: string, value: V) => void;
+  readonly size: number;
 }
 
-/** Bounded LRU map; `now` is injectable so expiry is testable without timers. */
-export class LruCache<V> {
-  private readonly entries = new Map<string, Entry<V>>();
-
-  constructor(
-    private readonly options: { maxEntries: number; ttlMs: number },
-    private readonly now: () => number = Date.now,
-  ) {}
-
-  /** Returns a live value and marks it most recently used; drops it if expired. */
-  get(key: string): V | undefined {
-    const entry = this.entries.get(key);
-    if (!entry) return undefined;
-    this.entries.delete(key);
-    if (entry.expiresAt <= this.now()) return undefined;
-    this.entries.set(key, entry);
-    return entry.value;
+/** Deletes from the front (least recently used) until the store fits. */
+function dropStalest(store: Map<string, unknown>, maxEntries: number): void {
+  for (const stalest of store.keys()) {
+    if (store.size <= maxEntries) return;
+    store.delete(stalest);
   }
+}
 
-  /** Stores a value, evicting the least recently used entry when full. */
-  set(key: string, value: V): void {
-    this.entries.delete(key);
-    this.entries.set(key, { value, expiresAt: this.now() + this.options.ttlMs });
-    if (this.entries.size > this.options.maxEntries) {
-      const oldest = this.entries.keys().next().value;
-      if (oldest !== undefined) this.entries.delete(oldest);
-    }
-  }
-
-  /** Number of stored entries, expired ones included until touched. */
-  get size(): number {
-    return this.entries.size;
-  }
+/** Creates a cache of at most `maxEntries`, each kept for `ttlMs`; `now` is injectable for tests. */
+export function lruCache<V>(
+  { maxEntries, ttlMs }: { maxEntries: number; ttlMs: number },
+  now: () => number = Date.now,
+): LruCache<V> {
+  const store = new Map<string, { value: V; until: number }>();
+  const remember = (key: string, item: { value: V; until: number }) => {
+    store.delete(key);
+    store.set(key, item);
+  };
+  return {
+    get(key) {
+      const item = store.get(key);
+      if (item === undefined || item.until <= now()) {
+        store.delete(key);
+        return undefined;
+      }
+      remember(key, item);
+      return item.value;
+    },
+    set(key, value) {
+      remember(key, { value, until: now() + ttlMs });
+      dropStalest(store, maxEntries);
+    },
+    get size() {
+      return store.size;
+    },
+  };
 }

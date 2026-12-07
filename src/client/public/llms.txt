@@ -1,0 +1,21 @@
+# IntentBridge
+
+> Messy emergency input in, a verified first-aid plan out. A bystander or relative types, speaks or photographs what is happening, in English, Hindi or Bengali; IntentBridge returns ordered first-aid steps with their sources, the right Indian emergency numbers, the time that matters as a live countdown, a CPR beat, checks on forwarded claims and weather, and a handoff card for the doctor.
+
+IntentBridge gives first-aid guidance. It is not a doctor. In danger, call 112.
+
+## Pages
+
+- [Home](/): what IntentBridge does and how it decides
+- [The bridge](/app): describe the emergency and get the plan
+
+## How it decides
+
+- Gemini reads the input into a structured situation; every fact must quote the user's own words.
+- A deterministic rules engine (16 protocols) chooses severity, steps, numbers and the time window.
+- Gemini may reword the plan in the user's language, but cannot drop or reorder steps, add numbers or lower severity.
+
+## API
+
+- `POST /api/bridge` (same-origin only): JSON `{ text, attachments?, context }`, returns the plan.
+- `GET /api/health`: service status.

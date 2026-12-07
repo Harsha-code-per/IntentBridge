@@ -10,7 +10,7 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { loadEnv, type Env } from './config/env';
 import { CACHE_LIMITS } from './config/limits';
-import { LruCache } from './lib/cache';
+import { lruCache } from './lib/cache';
 import { createLogger, type Logger } from './lib/logger';
 import { createBridge } from './features/bridge/service';
 import { createWording } from './features/bridge/wording';
@@ -45,7 +45,7 @@ function chooseModel(env: Env, logger: Logger): { model: JsonModel | undefined; 
   return {
     model: withCache(
       live,
-      new LruCache({ maxEntries: CACHE_LIMITS.aiEntries, ttlMs: CACHE_LIMITS.aiTtlMs }),
+      lruCache({ maxEntries: CACHE_LIMITS.aiEntries, ttlMs: CACHE_LIMITS.aiTtlMs }),
     ),
     status: 'live',
   };
@@ -58,7 +58,7 @@ function chooseSignals(env: Env, logger: Logger): GatherSignals {
   return createSignals({
     weather: withWeatherCache(
       createOpenMeteoWeather(),
-      new LruCache({ maxEntries: CACHE_LIMITS.signalEntries, ttlMs: CACHE_LIMITS.signalTtlMs }),
+      lruCache({ maxEntries: CACHE_LIMITS.signalEntries, ttlMs: CACHE_LIMITS.signalTtlMs }),
     ),
     claims: composeCheckers(checkers, logger),
     logger,

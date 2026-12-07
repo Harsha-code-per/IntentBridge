@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LruCache } from '../../../src/server/lib/cache';
+import { lruCache } from '../../../src/server/lib/cache';
 import { fingerprint } from '../../../src/server/lib/hash';
 import { AppError, describeError, fail } from '../../../src/server/lib/errors';
 import { createLogger } from '../../../src/server/lib/logger';
 import { fetchJson, type FetchFn } from '../../../src/server/lib/fetch-json';
 
-describe('LruCache', () => {
+describe('lruCache', () => {
   it('expires entries and evicts the least recently used', () => {
     let now = 0;
-    const cache = new LruCache<string>({ maxEntries: 2, ttlMs: 100 }, () => now);
+    const cache = lruCache<string>({ maxEntries: 2, ttlMs: 100 }, () => now);
     cache.set('a', '1');
     cache.set('b', '2');
     expect(cache.get('a')).toBe('1');

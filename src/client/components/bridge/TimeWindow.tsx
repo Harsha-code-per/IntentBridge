@@ -7,6 +7,14 @@ import { useCountdown } from '../../hooks/useCountdown';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** A running clock: `m:ss` under an hour, `h:mm:ss` from an hour up, never "229:59". */
+export function clockText(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / SECONDS_PER_MINUTE);
+  const rest = pad(seconds % SECONDS_PER_MINUTE);
+  return hours > 0 ? `${String(hours)}:${pad(minutes)}:${rest}` : `${String(minutes)}:${rest}`;
+}
+
 export function TimeWindow({
   window,
 }: Readonly<{ window: NonNullable<BridgeResponse['window']> }>): ReactElement {
@@ -23,7 +31,7 @@ export function TimeWindow({
       {seconds !== null && seconds > 0 && minutes !== null && (
         <>
           <p className="clock" aria-hidden="true">
-            {minutes}:{pad(seconds % SECONDS_PER_MINUTE)}
+            {clockText(seconds)}
           </p>
           <label className="visually-hidden" htmlFor="window-left">
             {t('minutesLeft', { m: minutes })}
