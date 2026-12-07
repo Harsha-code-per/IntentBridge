@@ -15,7 +15,7 @@ It works in **English, हिन्दी and বাংলা**, including Hingl
 
 > IntentBridge gives first-aid guidance. It is not a doctor. In danger, call 112.
 
-**Live:** _Cloud Run URL added at deploy_. **Stack:** TypeScript (strict), React 19, Vite, Hono, zod 4, Gemini, Cloud Run, Firestore.
+**Live:** https://intentbridge-877236033964.asia-south1.run.app **Stack:** TypeScript (strict), React 19, Vite, Hono, zod 4, Gemini, Cloud Run, Firestore.
 
 ## Chosen vertical
 
@@ -96,14 +96,14 @@ voice / photo / PDF / text ──► POST /api/bridge (same-origin, rate-limited
 
 ## Google services
 
-| Service                          | Use                                                                                                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gemini API** (`@google/genai`) | Multimodal intake with structured JSON output; guarded rewording. Model chain `gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-3.5-flash`, cached by content fingerprint |
-| **Google Fact Check Tools API**  | Verdicts on forwarded health claims                                                                                                                                             |
-| **Cloud Run**                    | The single container (min 0 instances)                                                                                                                                          |
-| **Firestore**                    | Anonymous daily counts (repository pattern, memory fallback)                                                                                                                    |
-| **Cloud Logging**                | Structured JSON logs with Cloud Logging severities                                                                                                                              |
-| **Google Maps**                  | Nearest-hospital search link (no key, no tracking)                                                                                                                              |
+| Service                          | Use                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Gemini API** (`@google/genai`) | Multimodal intake with structured JSON output; guarded rewording. Model chain `gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-3.5-flash`, minimal thinking, cached by content fingerprint |
+| **Google Fact Check Tools API**  | Verdicts on forwarded health claims                                                                                                                                                               |
+| **Cloud Run**                    | The single container (min 0 instances)                                                                                                                                                            |
+| **Firestore**                    | Anonymous daily counts (repository pattern, memory fallback)                                                                                                                                      |
+| **Cloud Logging**                | Structured JSON logs with Cloud Logging severities                                                                                                                                                |
+| **Google Maps**                  | Nearest-hospital search link (no key, no tracking)                                                                                                                                                |
 
 ## Architecture
 
