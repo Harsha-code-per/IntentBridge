@@ -76,6 +76,8 @@ describe('HTTP API', () => {
     expect((await post(app(), valid, { origin: 'https://partner.test' })).status).toBe(
       HTTP_STATUS.ok,
     );
+    // Behind Cloud Run the app sees http:// while the browser's own page is https://.
+    expect((await post(app(), valid, { origin: 'https://localhost' })).status).toBe(HTTP_STATUS.ok);
     const noOrigin = await app().request('/api/bridge', {
       method: 'POST',
       body: valid,

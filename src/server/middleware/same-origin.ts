@@ -1,7 +1,8 @@
 /**
  * Refuses cross-site state-changing requests (CSRF defence without cookies or tokens). A browser
  * POST must come from this site's own origin or an explicitly allowed one; an Origin header that
- * cannot be parsed is refused with 403, never a 500.
+ * cannot be parsed is refused with 403, never a 500. "Own" compares hosts, not schemes: Cloud Run
+ * ends TLS at its front end, so the app sees http:// while the browser sends an https:// Origin.
  */
 import type { MiddlewareHandler } from 'hono';
 import { fail } from '../lib/errors';
@@ -21,8 +22,8 @@ export function sameOrigin(allowedOrigins: readonly string[]): MiddlewareHandler
     const header = c.req.header('origin');
     if (header === undefined) return next();
     const origin = originOf(header);
-    const own = originOf(c.req.url);
-    if (origin === undefined || (origin !== own && !allowed.has(origin))) {
+    const own = origin !== undefined && new URL(origin).host === new URL(c.req.url).host;
+    if (origin === undefined || (!own && !allowed.has(origin))) {
       throw fail.forbiddenOrigin();
     }
     return next();
