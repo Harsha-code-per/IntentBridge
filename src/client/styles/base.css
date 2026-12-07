@@ -145,7 +145,7 @@ a {
   cursor: not-allowed;
 }
 
-/* Header: a white bar on phones. */
+/* Header: a white bar, except over the landing hero on wide screens. */
 .site-header {
   position: relative;
   z-index: 10;
@@ -204,29 +204,29 @@ a {
   color: var(--white);
 }
 
-/* On wide screens both pages are a white column beside a red one; the header floats over both. */
+/* On wide screens the landing's header floats over its white and red split. */
 @media (min-width: 60rem) {
-  .site-header {
+  body[data-route='landing'] .site-header {
     position: absolute;
     inset: 0 0 auto;
     background: transparent;
     border-bottom: 0;
   }
 
-  .site-header .language-switch {
+  body[data-route='landing'] .site-header .language-switch {
     background: var(--signal-deep);
   }
 
-  .site-header .language-switch button {
+  body[data-route='landing'] .site-header .language-switch button {
     color: var(--white);
   }
 
-  .site-header .language-switch button[aria-pressed='true'] {
+  body[data-route='landing'] .site-header .language-switch button[aria-pressed='true'] {
     background: var(--white);
     color: var(--ink);
   }
 
-  .site-header .language-switch :focus-visible {
+  body[data-route='landing'] .site-header .language-switch :focus-visible {
     outline-color: var(--white);
   }
 }

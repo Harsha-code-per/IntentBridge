@@ -1,37 +1,34 @@
 /*
- * The bridge mirrors the landing: the question in a white column, the answer in a red one that
- * runs to the edge. Examples wait on the red side; the plan card lands there too.
+ * The bridge: two white cards on a light grey page, the question on the left and the answer on
+ * the right (stacked on phones). The grid uses the full width up to a comfortable maximum.
  */
+body[data-route='bridge'] {
+  background: var(--paper);
+}
+
 .bridge {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  min-height: 100svh;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-4);
+  max-width: 112rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) var(--space-6);
 }
 
-.bridge-intake {
-  display: grid;
-  align-content: start;
-  gap: var(--space-5);
-  padding: calc(var(--space-6) + 2rem) var(--gutter) var(--space-6);
-}
-
+.bridge-intake,
 .bridge-result {
   display: grid;
   align-content: start;
-  justify-items: center;
-  gap: var(--space-3);
-  padding: calc(var(--space-6) + 2rem) var(--gutter) var(--space-6);
-  background: var(--signal);
-}
-
-.bridge-result > * {
-  width: min(100%, 46rem);
+  gap: var(--space-4);
 }
 
 /* Form */
 .intake {
   display: grid;
   gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--white);
 }
 
 .intake h1 {
@@ -306,39 +303,32 @@ textarea {
   overflow: hidden;
 }
 
-/* Waiting for input: the examples sit on the red side and stay in view beside the form. */
+/* Waiting for input: the examples card stays in view beside the form. */
 .result-placeholder.is-idle {
   position: sticky;
   top: var(--space-4);
-  padding: 0;
   min-height: 0;
-  background: none;
-  box-shadow: none;
-  overflow: visible;
-  color: var(--white);
+  padding: var(--space-5);
 }
 
-.result-placeholder.is-idle .example {
-  border-color: transparent;
-  box-shadow: 0 18px 40px -24px rgb(60 10 6 / 70%);
-}
-
-.result-placeholder.is-idle :focus-visible {
-  outline-color: var(--white);
+.result-placeholder.is-idle .examples ul {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
 @media (max-width: 59.99rem) {
   .bridge {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-
-  .bridge-intake,
-  .bridge-result {
-    padding: var(--space-5) var(--gutter);
+    padding: var(--space-3) var(--gutter) var(--space-5);
   }
 
   .result-placeholder.is-idle {
     position: static;
+  }
+}
+
+@media (max-width: 30rem) {
+  .intake,
+  .result-placeholder.is-idle {
+    padding: var(--space-4) var(--space-3);
   }
 }

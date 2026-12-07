@@ -38,7 +38,7 @@ Short records of the choices that shaped IntentBridge, newest last.
 ## 7. One real 3D object, loaded last
 
 **Context.** The landing should feel like an Awwwards-level experience without hurting load time, CSP or accessibility.
-**Decision.** The hero is one physical object: a glossy tube (three.js) that is tangled with the messy inputs of an emergency and pulls straight into a heartbeat as you scroll. Nothing covers it; the sample plan follows in its own section, and the bridge page repeats the same white-and-red split so the two pages read as one product. The shape is pure maths in `lib/lifeline-path.ts`, shared by the WebGL scene, the static SVG poster and the unit tests. The scene is a separate chunk imported after the page is idle, only when motion is allowed and WebGL 2 exists; otherwise the poster stays. Lenis smooths scrolling and is off under reduced motion.
+**Decision.** The hero is one physical object: a glossy tube (three.js) that is tangled with the messy inputs of an emergency and pulls straight into a heartbeat as you scroll. Nothing covers it; the sample plan follows in its own section. The shape is pure maths in `lib/lifeline-path.ts`, shared by the WebGL scene, the static SVG poster and the unit tests. The scene is a separate chunk imported after the page is idle, only when motion is allowed and WebGL 2 exists; otherwise the poster stays. Lenis smooths scrolling and is off under reduced motion.
 **Consequence.** First paint does not wait for WebGL, the scene costs nothing for people who ask for less motion, and the story still reads without it (the headline, sample plan and “How it decides” are real text).
 
 ## 8. Code-split the bridge page
