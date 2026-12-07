@@ -145,7 +145,7 @@ a {
   cursor: not-allowed;
 }
 
-/* Header: a white bar on the bridge; floats over the hero's split on the landing page. */
+/* Header: a white bar on phones. */
 .site-header {
   position: relative;
   z-index: 10;
@@ -204,11 +204,39 @@ a {
   color: var(--white);
 }
 
+/* On wide screens both pages are a white column beside a red one; the header floats over both. */
+@media (min-width: 60rem) {
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+    border-bottom: 0;
+  }
+
+  .site-header .language-switch {
+    background: var(--signal-deep);
+  }
+
+  .site-header .language-switch button {
+    color: var(--white);
+  }
+
+  .site-header .language-switch button[aria-pressed='true'] {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .site-header .language-switch :focus-visible {
+    outline-color: var(--white);
+  }
+}
+
 /* Footer */
 .site-footer {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-6) var(--gutter);
+  border-top: 1px solid rgb(255 255 255 / 14%);
   background: var(--ink);
   color: var(--white);
   font-size: var(--step--1);

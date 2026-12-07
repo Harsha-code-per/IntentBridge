@@ -37,15 +37,15 @@ export const HTTP_STATUS = { badRequest: 400, tooManyRequests: 429 } as const;
 export const LIFELINE = {
   points: 64,
   halfHeight: 2.6,
-  beatAt: 0.22,
+  beatAt: 0.5,
   beatWidth: 0.1,
   beatHeight: 1,
   stagger: 0.6,
   tubeRadius: 0.11,
   tubeSegments: 320,
   tubeSides: 20,
-  /** Portion of the scroll used to untangle; the rest writes the plan. */
-  untangleShare: 0.6,
+  /** Portion of the hero's scroll used to untangle; the rest holds the straight line. */
+  untangleShare: 0.85,
   /** Each frame moves this share of the way to the scroll target, for a soft follow. */
   follow: 0.12,
   maxPixelRatio: 2,

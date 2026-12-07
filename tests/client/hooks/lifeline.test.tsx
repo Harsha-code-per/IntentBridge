@@ -65,7 +65,6 @@ describe('lifeline hero', () => {
     const { getByTestId, unmount } = render(<Harness />);
     const hero = getByTestId('hero');
     expect(hero.style.getPropertyValue('--loose')).toBe('1.000');
-    expect(hero.style.getPropertyValue('--write')).toBe('0.000');
     await waitFor(() => {
       expect(hero.dataset.live).toBe('true');
     });
@@ -75,7 +74,7 @@ describe('lifeline hero', () => {
     act(() => {
       window.dispatchEvent(new Event('scroll'));
     });
-    expect(hero.style.getPropertyValue('--write')).toBe('1.000');
+    expect(hero.style.getPropertyValue('--loose')).toBe('0.000');
     expect(scene.setProgress).toHaveBeenLastCalledWith(1);
 
     scrollHeroBy(0);
@@ -149,6 +148,6 @@ describe('lifeline hero', () => {
     const second = render(<Harness />);
     await new Promise((done) => setTimeout(done, 10));
     expect(second.getByTestId('hero').dataset.live).toBe('false');
-    expect(second.getByTestId('hero').style.getPropertyValue('--write')).toBe('');
+    expect(second.getByTestId('hero').style.getPropertyValue('--loose')).toBe('');
   });
 });

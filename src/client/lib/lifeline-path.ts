@@ -48,7 +48,7 @@ function pulse(u: number): number {
   return Math.abs(u) < 0.5 ? Math.cos(u * Math.PI) ** 2 : 0;
 }
 
-/** The pulled-straight line, with one heartbeat (a sideways spike) in the upper third, clear of the plan card. */
+/** The pulled-straight line, with one heartbeat (a sideways spike) halfway down. */
 function straight(t: number): Vec3 {
   // One ECG-like beat: a tall spike to one side, then a smaller dip back past the line.
   const beat = (t - LIFELINE.beatAt) / LIFELINE.beatWidth;

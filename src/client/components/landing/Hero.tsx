@@ -1,6 +1,6 @@
 /**
  * The first screen. Left: the promise and two actions (open the bridge, or call 112 now). Right:
- * the red stage where a tangled lifeline pulls straight as you scroll, and the plan it leads to.
+ * the red stage where a tangled lifeline pulls straight into a heartbeat as you scroll.
  */
 import type { ReactElement } from 'react';
 import { useLanguage } from '../../hooks/language';
@@ -8,7 +8,6 @@ import { useLifeline } from '../../hooks/useLifeline';
 import type { Route } from '../../hooks/useRoute';
 import { RouteLink } from '../layout/RouteLink';
 import { LifelineStage } from './LifelineStage';
-import { PlanPreview } from './PlanPreview';
 
 export function Hero({ go }: Readonly<{ go: (route: Route) => void }>): ReactElement {
   const { t } = useLanguage();
@@ -32,7 +31,6 @@ export function Hero({ go }: Readonly<{ go: (route: Route) => void }>): ReactEle
         </div>
         <div className="hero-visual">
           <LifelineStage label={t('heroArt')} live={live} stage={stage} canvas={canvas} />
-          <PlanPreview />
         </div>
       </div>
     </section>

@@ -5,7 +5,7 @@ Target: WCAG 2.2 AA. Checked by axe in every e2e test, on desktop and on a Pixel
 ## Structure
 
 - Skip link, one `<h1>` per page, a labelled landmark for each section, `lang` set on `<html>` and on any text in another script (examples, steps, the handoff).
-- The 3D hero is one `role="img"` with a full text description in all three languages; its floating message tags are hidden from screen readers. The sample plan beside it is a real labelled `article`.
+- The 3D hero is one `role="img"` with a full text description in all three languages; its floating message tags are hidden from screen readers. The sample plan below it is a real labelled `article` under its own heading.
 
 ## Forms
 
@@ -32,7 +32,7 @@ Target: WCAG 2.2 AA. Checked by axe in every e2e test, on desktop and on a Pixel
 ## Motion
 
 - `prefers-reduced-motion: reduce` turns every animation off: the WebGL scene never loads (a still drawing of the line stays), the hero does not pin, smooth scrolling is off, and the result card appears without its entrance.
-- The sample plan’s steps are revealed by clipping, not fading, so visible text always keeps full contrast.
+- Scroll-linked entrances (the sample plan rising, its steps writing in, the red rules over “How it decides”) use only transforms and clipping, never opacity, so visible text always keeps full contrast. Browsers without scroll timelines, and reduced motion, show the finished state.
 - Colour pairs: white on signal red 4.8:1, red text uses a deeper red (6.6:1 on white), navy on its tint and ink on paper well above 7:1.
 - No content depends on motion: the hero’s story is also told in “How it decides”.
 

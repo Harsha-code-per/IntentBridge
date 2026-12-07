@@ -20,6 +20,9 @@ export const bn: Labels = {
   previewStepTwo: 'মুখে কিছু দেবেন না, অ্যাসপিরিনও না।',
   previewStepThree: 'CT স্ক্যান আছে এমন হাসপাতালে যান।',
   previewWindow: '4.5 ঘণ্টার সময়সীমার বাকি',
+  previewTitle: 'কয়েক সেকেন্ডে যা পাবেন',
+  previewLead:
+    'আপনার ভাষায় একটি কার্ড: কাকে ফোন করবেন, কত সময় বাকি আর আগে কী করবেন। প্রতিটি ধাপ নিয়ম থেকে আসে, আন্দাজ থেকে নয়।',
   howTitle: 'এটি কীভাবে ঠিক করে',
   howListenTitle: 'এটি শোনে',
   howListen:

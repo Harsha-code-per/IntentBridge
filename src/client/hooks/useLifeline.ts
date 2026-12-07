@@ -1,7 +1,6 @@
 /**
- * Drives the landing hero. Scrolling through the hero sets two CSS variables on it, `--loose`
- * (the message tags let go) and `--write` (the plan writes itself), and pulls the 3D line
- * straight. The WebGL scene loads after the page is idle, only with motion allowed and WebGL
+ * Drives the landing hero. Scrolling through the hero sets `--loose` on it (the message tags let
+ * go) and pulls the 3D line straight. The WebGL scene loads after the page is idle, only with motion allowed and WebGL
  * present; until then, and otherwise, a static drawing of the same line stands in.
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -29,7 +28,6 @@ export function scrollProgress(section: HTMLElement): number {
 function paint(section: HTMLElement, progress: number, scene: LifelineScene | undefined): void {
   const share = LIFELINE.untangleShare;
   section.style.setProperty('--loose', clamp01(1 - progress / (share / 2)).toFixed(3));
-  section.style.setProperty('--write', clamp01((progress - share) / (1 - share)).toFixed(3));
   scene?.setProgress(clamp01(progress / share));
 }
 

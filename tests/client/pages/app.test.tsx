@@ -29,9 +29,12 @@ describe('landing page', () => {
     );
     expect(screen.getByRole('link', { name: 'Call 112 now' })).toHaveAttribute('href', 'tel:112');
     expect(screen.getByRole('img', { name: /tangled lifeline/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'What comes back, in seconds' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Example plan for a stroke' })).toBeInTheDocument();
     const hero = screen.getByRole('region', { name: /Untangle/ });
-    expect(hero.style.getPropertyValue('--write')).toBe('0.000');
+    expect(hero.style.getPropertyValue('--loose')).toBe('1.000');
     expect(await screen.findByText('12 situations bridged today')).toBeInTheDocument();
   });
 

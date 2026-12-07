@@ -16,7 +16,7 @@ Measured on the production build (`npm run build`).
 - The landing page never downloads zod or the bridge code, and the 3D scene never blocks first paint: a static SVG drawing of the same line is in the HTML, and the scene fades in over it once loaded.
 - The scene renders on demand: a frame is drawn only while the line or the tilt is still easing towards a new target, then the loop stops. The tube geometry is rebuilt only when the shape actually changes.
 - Device pixel ratio is capped at 2 for the WebGL canvas.
-- Scroll progress is read once per animation frame and written to two CSS variables; the plan card's reveal is pure CSS.
+- Hero scroll progress is read once per animation frame and written to one CSS variable. The sections after the hero move with native CSS scroll-driven animations (`animation-timeline: view()`), so they need no JavaScript at all.
 - Photos are downscaled in the browser (long edge ≤ 1280 px, JPEG 0.82) before upload. A multi-megabyte phone photo becomes a few hundred kilobytes.
 - Hashed assets are served with `Cache-Control: public, max-age=31536000, immutable`; responses are compressed.
 

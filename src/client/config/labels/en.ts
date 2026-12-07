@@ -18,6 +18,9 @@ export const en = {
   previewStepTwo: 'Nothing by mouth, not even aspirin.',
   previewStepThree: 'Go to a hospital with a CT scan.',
   previewWindow: 'left of the 4.5 h window',
+  previewTitle: 'What comes back, in seconds',
+  previewLead:
+    'One card in your language: who to call, how much time is left and what to do first. Every step comes from the rules, never a guess.',
   howTitle: 'How it decides',
   howListenTitle: 'It listens',
   howListen:
