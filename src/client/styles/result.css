@@ -1,0 +1,414 @@
+/* The result tag and everything on it. */
+.result-tag,
+.result-placeholder {
+  position: relative;
+  padding: calc(var(--space-5) + 0.5rem) clamp(var(--space-3), 3vw, var(--space-4)) var(--space-4);
+  background: var(--manila);
+  clip-path: polygon(
+    var(--tag-cut) 0,
+    calc(100% - var(--tag-cut)) 0,
+    100% var(--tag-cut),
+    100% 100%,
+    0 100%,
+    0 var(--tag-cut)
+  );
+  view-transition-name: result-tag;
+}
+
+.result-tag {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.result-tag::before,
+.result-placeholder::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  left: calc(50% - 0.65rem);
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 4px var(--manila-edge);
+}
+
+.result-placeholder {
+  min-height: 24rem;
+}
+
+.result-placeholder.is-loading {
+  opacity: 0.55;
+}
+
+.result-placeholder .example {
+  background: var(--paper);
+}
+
+.result-placeholder.is-loading::after {
+  content: '';
+  position: absolute;
+  left: var(--space-4);
+  top: 6rem;
+  height: 3px;
+  width: 0;
+  background: var(--ballpoint);
+  animation: write 1.6s ease-in-out infinite;
+}
+
+@keyframes write {
+  to {
+    width: calc(100% - var(--space-5));
+  }
+}
+
+.result-strip {
+  margin: 0 calc(clamp(var(--space-3), 3vw, var(--space-4)) * -1);
+  height: 1rem;
+  order: -1;
+  border-bottom: 3px dashed var(--manila);
+}
+
+.severity-critical .result-strip {
+  background: var(--triage-red);
+}
+
+.severity-urgent .result-strip {
+  background: var(--triage-yellow);
+}
+
+.severity-advice .result-strip {
+  background: var(--triage-green);
+}
+
+.tag-head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.tag-severity {
+  font-weight: 800;
+  font-stretch: var(--stretch-label);
+}
+
+.severity-critical .tag-severity {
+  color: var(--triage-red-dark);
+}
+
+.tag-head h2 {
+  font-size: var(--step-3);
+  font-weight: 800;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
+}
+
+.urgency {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.urgency meter {
+  flex: 1;
+  height: 0.9rem;
+}
+
+.tag-provenance {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.result-tag h3 {
+  font-size: var(--step-1);
+  margin-bottom: var(--space-2);
+}
+
+/* Calls */
+.contacts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call {
+  display: grid;
+  min-width: 8rem;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.contacts li:first-child .call {
+  background: var(--triage-red);
+  color: #fff;
+}
+
+.call-number {
+  font-size: var(--step-3);
+  font-weight: 800;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
+}
+
+.call-name {
+  font-size: var(--step--1);
+}
+
+/* Time window and CPR */
+.time-window,
+.cpr {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--paper);
+  border-left: 6px solid var(--ink);
+}
+
+.clock {
+  font-size: var(--step-display);
+  font-weight: 800;
+  font-stretch: var(--stretch-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+
+.time-window progress {
+  width: 100%;
+  height: 0.8rem;
+  accent-color: var(--triage-red);
+}
+
+.window-over {
+  font-weight: 700;
+  color: var(--triage-red-dark);
+}
+
+.cpr-pulse {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--triage-red);
+  color: #fff;
+  font-size: var(--step-4);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpr-pulse.is-running {
+  animation: compress calc(60s / 110) ease-out infinite;
+}
+
+@keyframes compress {
+  0% {
+    scale: 0.86;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* Steps */
+.steps ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+
+.step::before {
+  content: counter(step);
+  grid-row: span 2;
+  font-size: var(--step-3);
+  font-weight: 800;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
+  color: var(--ballpoint);
+}
+
+.step-avoid::before {
+  color: var(--triage-red-dark);
+}
+
+.step-text {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.step details {
+  font-size: var(--step--1);
+}
+
+.step summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+/* Signals and evidence */
+.signals ul,
+.evidence-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signal {
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border-left: 6px solid var(--ink-soft);
+}
+
+.signal-false,
+.signal-warning {
+  border-left-color: var(--triage-red);
+}
+
+.signal-ok {
+  border-left-color: var(--triage-green);
+}
+
+.signal-title {
+  font-weight: 750;
+}
+
+.evidence-text {
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  background: var(--paper);
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+mark {
+  background: none;
+  color: var(--ballpoint);
+  font-weight: 700;
+  text-decoration: underline 2px var(--ballpoint);
+  text-underline-offset: 0.18em;
+}
+
+.evidence-label {
+  font-weight: 700;
+}
+
+.evidence-list q {
+  color: var(--ballpoint);
+}
+
+/* Handoff */
+.handoff {
+  padding: var(--space-3);
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+
+.handoff dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.handoff dt {
+  font-weight: 750;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.handoff dd {
+  margin: 0;
+}
+
+.handoff .is-warning dd {
+  color: var(--triage-red-dark);
+  font-weight: 700;
+}
+
+.handoff-actions,
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.request-error {
+  padding: var(--space-3);
+  border: 4px solid var(--triage-red);
+  background: #fff;
+  font-weight: 700;
+}
+
+/* The tag swings in through 3D space, like one hung on a patient: a View Transition. */
+::view-transition-new(result-tag) {
+  animation: tag-drop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: 50% 0;
+}
+
+::view-transition-old(result-tag) {
+  animation: tag-leave 0.35s ease-in both;
+  transform-origin: 50% 0;
+}
+
+@keyframes tag-drop {
+  from {
+    transform: perspective(1200px) rotateX(-70deg) translateZ(-200px);
+    opacity: 0;
+  }
+
+  60% {
+    transform: perspective(1200px) rotateX(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes tag-leave {
+  to {
+    transform: perspective(1200px) rotateX(60deg) translateY(2rem);
+    opacity: 0;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .bridge-intake,
+  .result-tag > :not(.handoff) {
+    display: none !important;
+  }
+
+  .bridge,
+  .result-tag {
+    display: block;
+    padding: 0;
+    background: none;
+    clip-path: none;
+  }
+
+  .handoff-actions {
+    display: none;
+  }
+}

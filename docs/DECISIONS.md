@@ -1,0 +1,52 @@
+# Decisions
+
+Short records of the choices that shaped IntentBridge, newest last.
+
+## 1. The model reads; a deterministic engine decides
+
+**Context.** First-aid advice that changes with the phrasing of a request, or that a model can talk itself into, is unsafe.
+**Decision.** Gemini only extracts facts (with quotes) and, optionally, rewords. Severity, steps, numbers and windows come from a rules engine over a strategy registry.
+**Consequence.** Plans are reproducible and testable; the AI improves understanding and language, not the medicine.
+
+## 2. Evidence quotes for every extracted fact
+
+**Context.** Models can hallucinate symptoms or medicines.
+**Decision.** The intake schema requires a quote for each item; items whose quote is not in the input are dropped.
+**Consequence.** The card can show the user exactly which of their words were read.
+
+## 3. Rewording is escalate-only
+
+**Decision.** A rewrite must keep the same step ids in the same order, add no digits, and keep or raise severity; otherwise the engine’s wording is used.
+**Consequence.** Hindi and Bengali output is natural, without the model changing a dose, a number or the urgency.
+
+## 4. Rules intake always runs, and is merged
+
+**Decision.** A multilingual lexicon runs alongside Gemini; signs are unioned, the model’s wording is preferred.
+**Consequence.** A missed sign in either layer is still caught, and the app works with no key or when quota runs out.
+
+## 5. A reviewed contacts directory
+
+**Decision.** Protocols name contact ids; numbers live in one file.
+**Consequence.** A model cannot put a wrong number on a one-tap call button.
+
+## 6. One container: Hono serves the API and the client
+
+**Context.** One Cloud Run service is the simplest deploy and keeps the API same-origin.
+**Decision.** Hono with the built-in secure headers, body limit and compression; Vite builds the client into `dist/client`.
+**Consequence.** No CORS surface; a strict CSP with no third-party origins.
+
+## 7. Native CSS 3D instead of WebGL
+
+**Context.** The landing should feel like an Awwwards-level experience without hurting load time, CSP or accessibility.
+**Decision.** The hero is DOM fragments in CSS 3D space with scroll-driven animations (`animation-timeline: view()`), a small pointer-tilt hook, and a static fallback for reduced motion, small screens and browsers without scroll timelines.
+**Consequence.** No graphics library, text stays real text, and it runs on the compositor.
+
+## 8. Code-split the bridge page
+
+**Decision.** `React.lazy` loads the bridge page and zod only on `/app`; zod is configured `jitless` inside that chunk.
+**Consequence.** The landing’s entry script dropped from 107 KB to 79 KB gzip.
+
+## 9. Audio goes to Gemini as audio
+
+**Decision.** No browser speech recognition; MediaRecorder output is sent as an attachment.
+**Consequence.** Hindi, Bengali and code-mixed speech work the same as English, on any browser with a microphone.
